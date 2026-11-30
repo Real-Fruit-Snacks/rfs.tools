@@ -1,6 +1,6 @@
 # rfs.tools
 
-Single-page Cyclorama Dawn front door at rfs.tools
+The front door at rfs.tools, one page pointing at GitHub
 
 Live at **[https://rfs.tools/](https://rfs.tools/)** in the **Cyclorama Dawn — Steel & Beacon Orange** identity. No build step, no frameworks, zero third-party requests.
 
