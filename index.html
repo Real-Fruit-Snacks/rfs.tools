@@ -998,6 +998,31 @@ h1 {
   .dmx-summary { min-block-size: 2.35rem; }
 }
 
+@media (max-width: 56em) {
+  .deck-btn {
+    min-block-size: 2.25rem;
+    min-inline-size: 2.25rem;
+    padding: 0.3rem 0.6rem;
+  }
+  .deck-links {
+    gap: 0.35rem;
+  }
+  .deck-links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding: 0.25rem 0.45rem;
+  }
+  .deck-copy {
+    min-block-size: 2.25rem;
+    padding: 0.35rem 0.68rem;
+  }
+  .dmx-ch,
+  .dmx-summary {
+    min-block-size: 2.35rem;
+  }
+}
+
 @media (max-width: 42em) {
   .deck-head {
     padding: 0.5rem 0.72rem;
@@ -1005,10 +1030,20 @@ h1 {
   }
   .deck-head-left { gap: 0.42rem; }
   .bar-meta-scope { display: none; }
-  .deck-btn { padding: 0.2rem 0.42rem; }
+  .deck-btn { padding: 0.3rem 0.52rem; }
   .deck-stage { padding: 0.85rem 0.85rem 0.8rem; }
   .dmx-bank-wrap { padding: 0.55rem 0.6rem 0.6rem; }
   .more-sep { display: none; }
+  footer {
+    justify-content: space-between;
+  }
+  .foot {
+    margin-inline-start: 0;
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+  }
 }
 
 .more {
