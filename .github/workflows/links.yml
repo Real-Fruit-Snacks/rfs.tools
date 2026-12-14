@@ -66,7 +66,8 @@ jobs:
         with:
           args: >-
             --no-progress --max-retries 4 --retry-wait-time 10 --timeout 30
-            --accept 200,206 --scheme https
+            --accept 200,206 --root-dir .
+            --exclude '^http://127\.0\.0\.1'
             README.md 'docs/*.md' index.html 404.html
           fail: true
         env:
