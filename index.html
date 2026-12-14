@@ -1,1787 +1,321 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<script>
-try {
-  var s = localStorage.getItem("rfs-theme") || localStorage.getItem("color-scheme");
-  if (s === "light" || s === "dark") {
-    document.querySelector('meta[name="color-scheme"]').content = s;
-  }
-} catch (e) {}
-</script>
-<title>RFS — Built local-first.</title>
-<meta name="description" content="Real-Fruit-Snacks (RFS): local-first open-source utilities across Rust, Python, C#, PowerShell, TypeScript, and Go. Zero accounts, zero tracking, all on GitHub.">
-<link rel="canonical" href="https://rfs.tools/">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#050507">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://rfs.tools/">
-<meta property="og:title" content="RFS — Built local-first.">
-<meta property="og:description" content="Local-first open-source software across Rust, Python, C#, PowerShell, TypeScript, and Go. Zero accounts, zero tracking.">
-<meta property="og:image" content="https://rfs.tools/assets/og.png">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="RFS: Built local-first. Seventeen active public repositories on GitHub.">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face {
-  font-family: "Big Shoulders Stencil";
-  font-style: normal;
-  font-weight: 700 900;
-  font-display: swap;
-  src: url("fonts/big-shoulders-stencil-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Big Shoulders Stencil";
-  font-style: normal;
-  font-weight: 700 900;
-  font-display: swap;
-  src: url("fonts/big-shoulders-stencil-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Albert Sans";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("fonts/albert-sans-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Albert Sans";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("fonts/albert-sans-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Azeret Mono";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("fonts/azeret-mono-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Azeret Mono";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("fonts/azeret-mono-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* ---- RFS Cyclorama Dawn tokens (Steel & Beacon Orange · Dark LX 263 Default) ---- */
-:root {
-  color-scheme: dark;
-  --in-oklab: ;
-
-  --rfs-steel: #1f547a;
-  --rfs-steel-fill: #18496b;
-  --rfs-beacon: #f06e2b;
-  --rfs-beacon-wash: #cc5016;
-
-  --bg-light: #f5f7f9;
-  --surface-light: #ffffff;
-  --raised-light: #e3e8ee;
-  --stage-light: #f6f8fb;
-  --line-light: rgba(13, 16, 22, 0.16);
-  --line-strong-light: #6e7682;
-  --text-light: #0d1016;
-  --mute-light: #474d59;
-  --steel-ink-light: #164669;
-  --beacon-ink-light: #ad3d0a;
-  --mint-light: #127247;
-  --code-bg-light: #eef2f5;
-  --grid-light: rgba(22, 70, 105, 0.065);
-  --wash-steel-light: rgba(31, 84, 122, 0.38);
-  --wash-beacon-light: rgba(240, 110, 43, 0.36);
-
-  --bg-dark: #050507;
-  --surface-dark: #0c0c10;
-  --raised-dark: #14141a;
-  --stage-dark: #07070b;
-  --line-dark: rgba(255, 255, 255, 0.14);
-  --line-strong-dark: #62646d;
-  --text-dark: #f4f5f8;
-  --mute-dark: #b3b5c0;
-  --steel-ink-dark: #74b8e8;
-  --beacon-ink-dark: #ff9254;
-  --mint-dark: #3ddc97;
-  --code-bg-dark: #08080b;
-  --grid-dark: rgba(116, 184, 232, 0.065);
-  --wash-steel-dark: rgba(31, 84, 122, 0.44);
-  --wash-beacon-dark: rgba(240, 110, 43, 0.38);
-
-  --rfs-bg: var(--bg-dark);
-  --rfs-surface: var(--surface-dark);
-  --rfs-raised: var(--raised-dark);
-  --rfs-stage: var(--stage-dark);
-  --rfs-line: var(--line-dark);
-  --rfs-line-strong: var(--line-strong-dark);
-  --rfs-text: var(--text-dark);
-  --rfs-mute: var(--mute-dark);
-  --rfs-steel-ink: var(--steel-ink-dark);
-  --rfs-beacon-ink: var(--beacon-ink-dark);
-  --rfs-mint: var(--mint-dark);
-  --rfs-code-bg: var(--code-bg-dark);
-  --rfs-grid: var(--grid-dark);
-  --wash-steel: var(--wash-steel-dark);
-  --wash-beacon: var(--wash-beacon-dark);
-
-  --font-display: "Big Shoulders Stencil", "Arial Narrow", sans-serif;
-  --font-sans: "Albert Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "Azeret Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
-
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 150ms;
-  --dur-slow: 520ms;
-  --radius: 10px;
-  --radius-s: 6px;
-  --gutter: clamp(1.25rem, 4vw, 2.75rem);
-
-  --fs-word: clamp(5.5rem, 3.2rem + 7.5vw, 11.5rem);
-  --fs-tag: clamp(1.75rem, 1.3rem + 1.4vw, 2.65rem);
-  --fs-term: clamp(0.75rem, 0.65rem + 0.35vw, 0.9rem);
-
-  --horizon-rule: linear-gradient(90deg var(--in-oklab), var(--rfs-steel-ink) 0%, var(--rfs-steel) 46%, var(--rfs-beacon) 100%);
-  --horizon-cta: linear-gradient(125deg var(--in-oklab), var(--rfs-steel-fill) 0%, var(--rfs-steel) 42%, #8a3e20 74%, #bd4811 100%);
-  accent-color: var(--rfs-steel-fill);
-  scrollbar-color: var(--rfs-line-strong) var(--rfs-bg);
-}
-
-@supports (background: linear-gradient(in oklab, white, black)) {
-  :root {
-    --in-oklab: in oklab;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050507">
+  <title>Real-Fruit-Snacks — Local-first tools for desktop, browser and terminal</title>
+  <meta name="description" content="Browse local-first software from Real-Fruit-Snacks. Preview each app, check which platforms it runs on and open its downloads or source code.">
+  <link rel="canonical" href="https://rfs.tools/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Real-Fruit-Snacks">
+  <meta property="og:url" content="https://rfs.tools/">
+  <meta property="og:title" content="Real-Fruit-Snacks · rfs.tools">
+  <meta property="og:description" content="Browse local-first software from Real-Fruit-Snacks. Preview each app, check which platforms it runs on and open its downloads or source code.">
+  <meta property="og:image" content="https://rfs.tools/assets/og.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="rfs.tools beside a striped orange sun above a mountain lake.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Real-Fruit-Snacks · rfs.tools">
+  <meta name="twitter:description" content="Browse local-first software from Real-Fruit-Snacks. Preview each app, check which platforms it runs on and open its downloads or source code.">
+  <meta name="twitter:image" content="https://rfs.tools/assets/og.png">
+  <meta name="twitter:image:alt" content="rfs.tools beside a striped orange sun above a mountain lake.">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Real-Fruit-Snacks",
+  "alternateName": "rfs.tools",
+  "description": "Browse local-first software from Real-Fruit-Snacks. Preview each app, check which platforms it runs on and open its downloads or source code.",
+  "url": "https://rfs.tools/",
+  "image": "https://rfs.tools/assets/og.png",
+  "inLanguage": "en",
+  "publisher": {
+    "@type": "Person",
+    "name": "Real-Fruit-Snacks",
+    "url": "https://github.com/Real-Fruit-Snacks",
+    "sameAs": [
+      "https://github.com/Real-Fruit-Snacks",
+      "https://real-fruit-snacks.github.io/"
+    ]
   }
 }
-
-:root:has(> head > meta[name="color-scheme"][content="light"]) {
-  color-scheme: light;
-  --rfs-bg: var(--bg-light);
-  --rfs-surface: var(--surface-light);
-  --rfs-raised: var(--raised-light);
-  --rfs-stage: var(--stage-light);
-  --rfs-line: var(--line-light);
-  --rfs-line-strong: var(--line-strong-light);
-  --rfs-text: var(--text-light);
-  --rfs-mute: var(--mute-light);
-  --rfs-steel-ink: var(--steel-ink-light);
-  --rfs-beacon-ink: var(--beacon-ink-light);
-  --rfs-mint: var(--mint-light);
-  --rfs-code-bg: var(--code-bg-light);
-  --rfs-grid: var(--grid-light);
-  --wash-steel: var(--wash-steel-light);
-  --wash-beacon: var(--wash-beacon-light);
-}
-
-/* ---- base ---- */
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-.visually-hidden:where(:not(:focus-within, :active)) {
-  position: absolute !important;
-  clip-path: inset(50%) !important;
-  overflow: hidden !important;
-  width: 1px !important;
-  height: 1px !important;
-  margin: -1px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  white-space: nowrap !important;
-}
-.skip-link {
-  position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 50;
-  padding: 0.6rem 1rem;
-  border-radius: var(--radius-s);
-  background: var(--rfs-surface);
-  border: 2px solid var(--rfs-beacon-ink);
-  color: var(--rfs-text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-html {
-  background: var(--rfs-bg);
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  min-height: 100svh;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  position: relative;
-  isolation: isolate;
-  font: 400 1rem/1.55 var(--font-sans);
-  color: var(--rfs-text);
-  background: var(--rfs-bg);
-}
-
-/* Pure linear Steel -> Beacon Orange cyclorama floor wash (zero radial neon blobs) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(100deg var(--in-oklab), var(--wash-steel) 0%, transparent 48%, var(--wash-beacon) 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.08) 45%, rgba(0, 0, 0, 0.6) 78%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.08) 45%, rgba(0, 0, 0, 0.6) 78%, #000 100%);
-}
-
-::selection {
-  background: color-mix(in oklab, var(--rfs-beacon) 30%, transparent);
-}
-
-a { color: inherit; }
-
-:where(a, button):focus-visible {
-  outline: 2px solid var(--rfs-beacon-ink);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-/* ---- hero ---- */
-main {
-  display: grid;
-  align-items: center;
-  padding: clamp(2.5rem, 6vw, 4.5rem) var(--gutter) clamp(2.5rem, 5vw, 4rem);
-}
-
-.hero {
-  width: 100%;
-  max-width: 82rem;
-  margin-inline: auto;
-  display: grid;
-  gap: clamp(2rem, 3.5vw, 3.25rem);
-  align-items: center;
-}
-
-.hero > * { min-width: 0; }
-
-@media (min-width: 64em) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 44.5rem);
-  }
-}
-
-.eyebrow {
-  margin: 0 0 0.75rem;
-  font: 600 0.78rem/1.2 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--rfs-steel-ink);
-}
-
-h1 {
-  margin: 0;
-  font-weight: 800;
-}
-
-.word {
-  display: block;
-  width: fit-content;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--fs-word);
-  line-height: 0.9;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-}
-
-.word::after {
-  content: "";
-  display: block;
-  width: 100%;
-  height: clamp(5px, 0.45vw, 7px);
-  margin-top: 0.12em;
-  border-radius: 99px;
-  background: var(--horizon-rule);
-  transform-origin: left;
-}
-
-.tag {
-  display: block;
-  margin-top: clamp(1.35rem, 2.5vw, 2rem);
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: var(--fs-tag);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.lead {
-  margin: 1rem 0 0;
-  max-width: 46ch;
-  font-size: 1.04rem;
-  color: var(--rfs-mute);
-  text-wrap: pretty;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  margin-top: 1.85rem;
-}
-
-.cta,
-.cta-alt {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65em;
-  min-block-size: 3rem;
-  padding: 0.72rem 1.3rem;
-  border-radius: var(--radius-s);
-  font: 600 0.92rem/1.2 var(--font-sans);
-  text-decoration: none;
-  transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
-}
-
-.cta {
-  border: 0;
-  background: var(--horizon-cta);
-  background-origin: border-box;
-  background-clip: border-box;
-  color: #ffffff;
-}
-
-.cta-alt {
-  background: var(--rfs-surface);
-  color: var(--rfs-text);
-  border: 1px solid var(--rfs-line-strong);
-}
-
-.cta svg {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  fill: currentColor;
-}
-
-@media (hover: hover) {
-  .cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
-  .cta-alt:hover { border-color: var(--rfs-beacon-ink); }
-}
-
-.cta:active,
-.cta-alt:active { transform: none; }
-
-/* ---- Interactive Cyclorama Signal Patch Bay + 16-Channel DMX Cue Matrix ---- */
-.shell { width: 100%; }
-
-.deck {
-  border: 1px solid var(--rfs-line-strong);
-  border-radius: 12px;
-  background: var(--rfs-surface);
-  overflow: hidden;
-}
-
-.deck-beam {
-  height: 3px;
-  background: var(--horizon-rule);
-}
-
-.deck-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.55rem 0.9rem;
-  background: var(--rfs-surface);
-  border-bottom: 1px solid var(--rfs-line);
-}
-
-.deck-head-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
-}
-
-.bar-tok {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.22rem 0.48rem;
-  border-radius: 4px;
-  border: 1px solid color-mix(in oklab, var(--rfs-steel-ink) 38%, var(--rfs-line));
-  background: var(--rfs-code-bg);
-  color: var(--rfs-steel-ink);
-  font: 700 0.7rem/1.1 var(--font-mono);
-  white-space: nowrap;
-}
-
-.bar-meta {
-  font: 500 0.68rem/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--rfs-mute);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.deck-ctrl {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  flex: none;
-}
-
-.deck-btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 1.75rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  border: 1px solid var(--rfs-line);
-  background: var(--rfs-code-bg);
-  color: var(--rfs-mute);
-  font: 600 0.68rem/1 var(--font-mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .deck-btn:hover {
-    border-color: var(--rfs-beacon-ink);
-    color: var(--rfs-text);
-  }
-}
-
-.deck-btn.is-active {
-  border-color: var(--rfs-beacon-ink);
-  color: var(--rfs-beacon-ink);
-}
-
-/* Live cycle progress hairline */
-.deck-dwell {
-  height: 2px;
-  background: var(--rfs-code-bg);
-  overflow: hidden;
-}
-
-.deck-dwell-bar {
-  height: 100%;
-  width: 100%;
-  background: var(--horizon-rule);
-  transform-origin: left center;
-  transform: scaleX(0);
-}
-
-.deck-dwell-bar.is-running {
-  animation: deck-dwell-fill 5000ms linear forwards;
-}
-
-.deck.is-paused .deck-dwell-bar,
-.deck:hover .deck-dwell-bar,
-.deck:focus-within .deck-dwell-bar {
-  animation-play-state: paused;
-}
-
-@keyframes deck-dwell-fill {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-/* Blueprint Signal Stage */
-.deck-stage {
-  position: relative;
-  padding: 1rem 1.05rem 0.95rem;
-  background:
-    linear-gradient(125deg in oklab, color-mix(in oklab, var(--rfs-steel) 20%, transparent) 0%, transparent 50%, color-mix(in oklab, var(--rfs-mint) 12%, transparent) 100%),
-    linear-gradient(var(--rfs-grid) 1px, transparent 1px) 0 0 / 20px 20px,
-    linear-gradient(90deg, var(--rfs-grid) 1px, transparent 1px) 0 0 / 20px 20px,
-    var(--rfs-stage);
-  display: grid;
-  gap: 0.85rem;
-}
-
-.deck-tool-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.45rem 0.75rem;
-}
-
-.deck-tool-name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(1.8rem, 1.45rem + 0.9vw, 2.35rem);
-  line-height: 0.96;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-  color: var(--rfs-text);
-}
-
-.deck-tool-tags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  align-items: center;
-}
-
-.deck-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.22rem 0.48rem;
-  border-radius: 4px;
-  border: 1px solid var(--rfs-line);
-  background: var(--rfs-code-bg);
-  font: 600 0.68rem/1.1 var(--font-mono);
-  color: var(--rfs-mute);
-}
-
-.deck-pill.is-lang {
-  border-color: color-mix(in oklab, var(--rfs-steel-ink) 38%, var(--rfs-line));
-  color: var(--rfs-steel-ink);
-}
-
-.deck-tool-desc {
-  margin: 0.25rem 0 0;
-  font-size: 0.88rem;
-  line-height: 1.4;
-  color: var(--rfs-mute);
-}
-
-/* Steel [in] -> Beacon [tool] -> Mint [out] Signal Pipeline */
-.deck-pipe {
-  display: grid;
-  gap: 0;
-}
-
-.bay {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.62rem 0.8rem 0.62rem 0.95rem;
-  border-radius: 7px;
-  background: var(--rfs-code-bg);
-  border: 1px solid var(--rfs-line);
-  overflow: hidden;
-  min-width: 0;
-}
-
-.bay::before {
-  content: "";
-  position: absolute;
-  inset-block: 7px;
-  inset-inline-start: 0;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-}
-
-.bay.is-in {
-  border-color: color-mix(in oklab, var(--rfs-steel-ink) 40%, var(--rfs-line));
-}
-.bay.is-in::before { background: var(--rfs-steel-ink); }
-
-.bay.is-out {
-  border-color: color-mix(in oklab, var(--rfs-mint) 42%, var(--rfs-line));
-}
-.bay.is-out::before { background: var(--rfs-mint); }
-
-.bay-main {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.bay-tag {
-  flex: none;
-  padding: 0.16rem 0.42rem;
-  border-radius: 3.5px;
-  font: 700 0.66rem/1.1 var(--font-mono);
-}
-
-.bay.is-in .bay-tag {
-  color: var(--rfs-steel-ink);
-  background: color-mix(in oklab, var(--rfs-steel) 20%, transparent);
-  border: 1px solid color-mix(in oklab, var(--rfs-steel-ink) 38%, transparent);
-}
-
-.bay.is-out .bay-tag {
-  color: var(--rfs-mint);
-  background: color-mix(in oklab, var(--rfs-mint) 14%, transparent);
-  border: 1px solid color-mix(in oklab, var(--rfs-mint) 40%, transparent);
-}
-
-.bay-val {
-  font: 500 0.78rem/1.35 var(--font-mono);
-  color: var(--rfs-text);
-  overflow-wrap: anywhere;
-}
-
-.bay.is-out .bay-val {
-  color: var(--rfs-mint);
-  font-weight: 600;
-}
-
-.bay-beam {
-  position: absolute;
-  inset: 0;
-  background: var(--rfs-code-bg);
-  border-inline-start: 2.5px solid var(--rfs-beacon);
-  opacity: 0;
-  transform: translateX(102%);
-  pointer-events: none;
-}
-
-.bay-beam.is-sweeping {
-  animation: deck-beam-wipe 520ms var(--ease) both;
-}
-
-@keyframes deck-beam-wipe {
-  0% { opacity: 0.96; transform: translateX(0%); }
-  88% { opacity: 0.96; transform: translateX(102%); }
-  100% { opacity: 0; transform: translateX(105%); }
-}
-
-.deck-conduit {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 0.5rem;
-  padding-block: 0.55rem;
-}
-
-.deck-conduit::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  transform: translateX(-50%);
-  background: linear-gradient(180deg var(--in-oklab), var(--rfs-steel-ink) 0%, var(--rfs-beacon) 50%, var(--rfs-mint) 100%);
-  opacity: 0.72;
-  pointer-events: none;
-}
-
-.conduit-rail {
-  height: 1px;
-  background: var(--rfs-line);
-  opacity: 0.6;
-}
-
-.conduit-core {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.24rem 0.62rem;
-  border-radius: 5px;
-  border: 1px solid color-mix(in oklab, var(--rfs-beacon-ink) 55%, var(--rfs-line));
-  background: color-mix(in oklab, var(--rfs-beacon) 14%, var(--rfs-code-bg));
-  font: 600 0.7rem/1.15 var(--font-mono);
-  color: var(--rfs-beacon-ink);
-}
-
-.conduit-core #deck-proc-note {
-  color: var(--rfs-text);
-  font-weight: 400;
-}
-
-/* Stage footer links & 1-click clone */
-.deck-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.2rem;
-}
-
-.deck-links {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.85rem;
-  font: 600 0.76rem/1.1 var(--font-mono);
-}
-
-.deck-links a {
-  color: var(--rfs-text);
-  text-decoration: underline;
-  text-decoration-color: var(--rfs-line-strong);
-  text-underline-offset: 4px;
-  transition: color var(--dur-fast) var(--ease), text-decoration-color var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .deck-links a:hover {
-    color: var(--rfs-beacon-ink);
-    text-decoration-color: var(--rfs-beacon-ink);
-  }
-}
-
-.deck-copy {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.28rem 0.62rem;
-  border-radius: 4px;
-  border: 1px solid var(--rfs-line-strong);
-  background: var(--rfs-code-bg);
-  color: var(--rfs-text);
-  font: 600 0.68rem/1.1 var(--font-mono);
-  cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .deck-copy:hover { border-color: var(--rfs-beacon-ink); }
-}
-
-.deck-copy[data-copied] {
-  border-color: var(--rfs-mint);
-  color: var(--rfs-mint);
-}
-
-/* 16-Channel Interactive 3x6 Horizontal DMX Cue Matrix */
-.dmx-bank-wrap {
-  container-type: inline-size;
-  background: var(--rfs-surface);
-  border-top: 1px solid var(--rfs-line);
-  padding: 0.65rem 0.7rem 0.7rem;
-}
-
-.dmx-bank {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.34rem;
-}
-
-@container (min-width: 37.5rem) {
-  .dmx-bank {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.dmx-ch {
-  --ch-bar: var(--ch-bar-dark);
-  --track-w: 52px;
-  position: relative;
-  appearance: none;
-  display: flex;
-  align-items: center;
-  gap: 0.38rem;
-  min-width: 0;
-  min-block-size: 2rem;
-  padding: 0.28rem 0.45rem 0.28rem 0.52rem;
-  border-radius: 5px;
-  border: 1px solid var(--rfs-line);
-  background: var(--rfs-code-bg);
-  color: var(--rfs-mute);
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-}
-
-:root:has(> head > meta[name="color-scheme"][content="light"]) .dmx-ch {
-  --ch-bar: var(--ch-bar-light);
-}
-
-.dmx-ch::before {
-  content: "";
-  position: absolute;
-  inset-block: 4px;
-  inset-inline-start: 1px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--ch-bar);
-}
-
-@media (hover: hover) {
-  .dmx-ch:hover {
-    border-color: var(--rfs-steel-ink);
-    color: var(--rfs-text);
-  }
-}
-
-.dmx-ch[aria-selected="true"] {
-  border-color: var(--rfs-beacon-ink);
-  background:
-    linear-gradient(90deg var(--in-oklab), color-mix(in oklab, var(--ch-bar) 18%, var(--rfs-surface)) 0%, var(--rfs-surface) 100%);
-  color: var(--rfs-text);
-}
-
-/* Non-color selected indicator (WCAG 1.4.1 & forced-colors safe) */
-.dmx-ch[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  border-block-end: 2px solid var(--rfs-beacon);
-  pointer-events: none;
-}
-
-.dmx-num {
-  flex: none;
-  font: 700 0.62rem/1 var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--rfs-mute);
-}
-
-.dmx-ch[aria-selected="true"] .dmx-num {
-  color: var(--rfs-beacon-ink);
-}
-
-.dmx-slug {
-  flex: 1;
-  min-width: 0;
-  font: 600 0.7rem/1.15 var(--font-sans);
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--rfs-text);
-  opacity: 0.86;
-}
-
-.dmx-ch[aria-selected="true"] .dmx-slug {
-  opacity: 1;
-}
-
-.dmx-track {
-  position: relative;
-  flex: none;
-  width: var(--track-w);
-  height: 4px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.11);
-}
-
-:root:has(> head > meta[name="color-scheme"][content="light"]) .dmx-track {
-  background: rgba(13, 16, 22, 0.13);
-}
-
-.dmx-fill-clip {
-  position: absolute;
-  inset: 0;
-  border-radius: 99px;
-  overflow: hidden;
-}
-
-.dmx-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--ch-bar);
-  transform: translateX(calc((var(--rest, 0.25) - 1) * 100%));
-  transition: transform 340ms var(--ease);
-}
-
-.dmx-ch[aria-selected="true"] .dmx-fill {
-  transform: translateX(-14%);
-}
-
-.dmx-cap {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 7px;
-  height: 13px;
-  margin-left: -3.5px;
-  border-radius: 1.5px;
-  background: #ffffff;
-  border: 1px solid #050507;
-  transform: translate(calc(var(--rest, 0.25) * var(--track-w)), -50%);
-  transition: transform 340ms var(--ease);
-}
-
-:root:has(> head > meta[name="color-scheme"][content="light"]) .dmx-cap {
-  border-color: #2f3744;
-}
-
-.dmx-cap::after {
-  content: "";
-  position: absolute;
-  inset-block: 2px;
-  left: 50%;
-  width: 1.5px;
-  background: #62646d;
-  transform: translateX(-50%);
-  transition: background-color var(--dur-fast) var(--ease);
-}
-
-.dmx-ch[aria-selected="true"] .dmx-cap {
-  transform: translate(calc(0.86 * var(--track-w)), -50%);
-}
-
-.dmx-ch[aria-selected="true"] .dmx-cap::after {
-  background: var(--rfs-beacon);
-}
-
-.dmx-summary {
-  grid-column: 1 / -1;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  min-width: 0;
-  min-block-size: 2rem;
-  padding: 0.28rem 0.55rem;
-  border-radius: 5px;
-  border: 1px solid var(--rfs-line-strong);
-  background: var(--rfs-code-bg);
-  font: 600 0.6rem/1 var(--font-mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  overflow: hidden;
-}
-
-@container (min-width: 37.5rem) {
-  .dmx-summary {
-    grid-column: auto;
-  }
-}
-
-.dmx-summary::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 0;
-  height: 2px;
-  background: var(--horizon-rule);
-}
-
-.dmx-summary-lx {
-  color: var(--rfs-steel-ink);
-  white-space: nowrap;
-}
-
-.dmx-summary-lx .day { display: none; }
-:root:has(> head > meta[name="color-scheme"][content="light"]) .dmx-summary-lx .night { display: none; }
-:root:has(> head > meta[name="color-scheme"][content="light"]) .dmx-summary-lx .day { display: inline; }
-
-.dmx-summary-meta {
-  color: var(--rfs-mute);
-  white-space: nowrap;
-}
-
-@container (max-width: 28rem) {
-  .dmx-track, .dmx-summary-scope { display: none; }
-  .dmx-ch { min-block-size: 2.35rem; padding-inline: 0.52rem 0.45rem; }
-  .dmx-summary { min-block-size: 2.35rem; }
-}
-
-@media (max-width: 56em) {
-  .deck-btn {
-    min-block-size: 2.25rem;
-    min-inline-size: 2.25rem;
-    padding: 0.3rem 0.6rem;
-  }
-  .deck-links {
-    gap: 0.35rem;
-  }
-  .deck-links a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2.25rem;
-    padding: 0.25rem 0.45rem;
-  }
-  .deck-copy {
-    min-block-size: 2.25rem;
-    padding: 0.35rem 0.68rem;
-  }
-  .dmx-ch,
-  .dmx-summary {
-    min-block-size: 2.35rem;
-  }
-}
-
-@media (max-width: 42em) {
-  .deck-head {
-    padding: 0.45rem 0.6rem;
-    gap: 0.35rem;
-  }
-  .deck-head-left { gap: 0.35rem; }
-  .bar-tok { padding: 0.2rem 0.36rem; font-size: 0.64rem; }
-  .bar-meta { font-size: 0.64rem; letter-spacing: 0.03em; }
-  .bar-meta-scope { display: none; }
-  .deck-ctrl { gap: 0.22rem; }
-  .deck-btn { padding: 0.25rem 0.45rem; }
-  .deck-stage { padding: 0.85rem 0.85rem 0.8rem; }
-  .dmx-bank-wrap { padding: 0.55rem 0.6rem 0.6rem; }
-  .more-sep { display: none; }
-  footer {
-    justify-content: space-between;
-  }
-  .foot {
-    margin-inline-start: 0;
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.9rem;
-  }
-}
-
-.more {
-  margin: 0.85rem 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.45rem;
-  font-size: 0.86rem;
-  color: var(--rfs-mute);
-}
-
-.more a,
-.foot a {
-  display: inline-block;
-  padding-block: 4px;
-  color: var(--rfs-text);
-  text-decoration: underline;
-  text-decoration-color: var(--rfs-line-strong);
-  text-underline-offset: 4px;
-  transition: text-decoration-color var(--dur-fast) var(--ease);
-}
-
-.more code {
-  font: 0.82rem var(--font-mono);
-  white-space: nowrap;
-}
-
-@media (hover: hover) {
-  .more a:hover,
-  .foot a:hover { text-decoration-color: var(--rfs-beacon-ink); }
-}
-
-/* ---- footer ---- */
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem 1.75rem;
-  padding: 1rem var(--gutter);
-  border-top: 1px solid var(--rfs-line);
-  background: color-mix(in oklab, var(--rfs-bg) 82%, transparent);
-  font-size: 0.84rem;
-  color: var(--rfs-mute);
-}
-
-.org {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font: 500 0.74rem/1 var(--font-mono);
-  letter-spacing: 0.1em;
-  color: var(--rfs-text);
-}
-
-.org img {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border-radius: 5px;
-}
-
-.org .mark-light { display: none; }
-:root:has(> head > meta[name="color-scheme"][content="light"]) .org .mark-dark { display: none; }
-:root:has(> head > meta[name="color-scheme"][content="light"]) .org .mark-light { display: block; }
-
-.foot {
-  margin-inline-start: auto;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.theme {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-block-size: 2.25rem;
-  padding: 0.3rem 0.75rem 0.3rem 0.55rem;
-  cursor: pointer;
-  border: 1px solid var(--rfs-line-strong);
-  border-radius: var(--radius-s);
-  background: var(--rfs-surface);
-  color: var(--rfs-text);
-  font: 600 0.72rem/1 var(--font-sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: border-color var(--dur-fast) var(--ease);
-}
-
-.theme .sw {
-  position: relative;
-  width: 26px;
-  height: 14px;
-  border-radius: 99px;
-  background: var(--rfs-raised);
-  border: 1px solid var(--rfs-line-strong);
-}
-
-.theme .sw::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--rfs-beacon);
-  transition: transform var(--dur-fast) var(--ease);
-}
-
-.theme .day { display: none; }
-
-:root:has(> head > meta[name="color-scheme"][content="light"]) .theme .sw::after { transform: translateX(12px); background: var(--rfs-steel-ink); }
-:root:has(> head > meta[name="color-scheme"][content="light"]) .theme .night { display: none; }
-:root:has(> head > meta[name="color-scheme"][content="light"]) .theme .day { display: inline; }
-
-@media (hover: hover) {
-  .theme:hover { border-color: var(--rfs-beacon-ink); }
-}
-
-/* ---- one-shot entrance & View Transition motion (enabled by default) ---- */
-.word::after { animation: draw 720ms var(--ease) 120ms both; }
-::view-transition-group(root) { animation: none; }
-::view-transition-old(root) { animation: none; mix-blend-mode: normal; z-index: 1; }
-::view-transition-new(root) { animation: rfs-vt-circle 680ms cubic-bezier(0.65, 0, 0.35, 1) both; mix-blend-mode: normal; z-index: 2; }
-
-@keyframes rfs-vt-circle {
-  from { clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%)); }
-  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%)); }
-}
-
-@keyframes draw { from { transform: scaleX(0); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .word::after, .bay-beam.is-sweeping, .deck-dwell-bar.is-running { animation: none; }
-  .dmx-cap, .dmx-fill, .cta, .cta-alt { transition: none; }
-  ::view-transition-new(root) { animation: none; }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  footer {
-    background: var(--rfs-bg);
-    backdrop-filter: none;
-  }
-}
-
-@media (forced-colors: active) {
-  body::before { display: none; }
-  .word::after, .deck-beam, .deck-dwell-bar { background: Highlight; }
-  .cta { background: Highlight; color: HighlightText; border-color: ButtonBorder; }
-  .cta-alt, .deck, .theme, .dmx-ch[aria-selected="true"] { border-color: CanvasText; }
-}
-
-@media print {
-  :root {
-    color-scheme: light;
-    --rfs-bg: #ffffff;
-    --rfs-surface: #ffffff;
-    --rfs-code-bg: #f5f7f9;
-    --rfs-text: #0d1016;
-    --rfs-mute: #474d59;
-    --rfs-line: #cfd5dc;
-    --rfs-line-strong: #6e7682;
-  }
-  body::before { display: none; }
-  body { background: #ffffff !important; color: #0d1016 !important; }
-}
-</style>
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/theme.js"></script>
+  <link rel="preload" href="/assets/fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/rfs-fonts.css">
+  <link rel="stylesheet" href="/assets/rfs.css">
+  <link rel="stylesheet" href="/assets/rfs-components.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/assets/rfs-motion.js" defer></script>
+  <script src="/projects.js" defer></script>
 </head>
-<body>
-<a class="skip-link visually-hidden" href="#main-heading">Skip to main content</a>
-
-<main>
-  <div class="hero">
-    <div class="intro">
-      <h1 id="main-heading" tabindex="-1"><span class="word">RFS</span> <span class="tag">Built local-first.</span></h1>
-      <p class="lead">Desktop utilities, Windows networking clients, Kali Linux workflows, and offline browser apps across Rust, Python, C#, PowerShell, TypeScript, and Go. Zero accounts, zero tracking, source-first on GitHub.</p>
-      <div class="actions">
-        <a class="cta" href="https://github.com/Real-Fruit-Snacks" rel="me">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-          github.com/Real-Fruit-Snacks
-        </a>
-        <a class="cta-alt" href="https://real-fruit-snacks.github.io/">Explore all 17 tools</a>
-      </div>
+<body class="rfs-shell">
+  <a class="skip" href="#main-heading">Skip to content</a>
+  <header class="rfs-shell-header">
+    <div class="wrap mast">
+      <a class="home" href="#top" aria-label="rfs.tools home">
+        <img src="/assets/rfs-mark-dark.svg" class="only-dark" alt="" width="40" height="40">
+        <img src="/assets/rfs-mark-light.svg" class="only-light" alt="" width="40" height="40">
+        rfs.tools
+      </a>
+      <nav aria-label="Main">
+        <a href="#projects">Projects</a>
+        <a href="https://real-fruit-snacks.github.io/rfs-themes/">Themes</a>
+        <a href="https://real-fruit-snacks.github.io/rfs-brand/">Brand manual</a>
+      </nav>
+      <button type="button" id="theme" class="icon-btn" aria-label="Switch to light theme" hidden>
+        <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-sun"></use></svg>
+        <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-moon"></use></svg>
+      </button>
     </div>
-
-    <div class="shell">
-      <!-- Interactive 16-channel Cyclorama Signal Patch Bay + 3x6 DMX Cue Matrix -->
-      <section class="deck" id="rfs-deck" aria-label="Interactive Real-Fruit-Snacks tool patch bay">
-        <div class="deck-beam" aria-hidden="true"></div>
-        <div class="deck-head">
-          <div class="deck-head-left">
-            <span class="bar-tok">[patch bay]</span>
-            <span class="bar-meta"><span id="deck-ch-meta">CH 01 / 17</span><span class="bar-meta-scope"> · LOCAL</span></span>
-          </div>
-          <div class="deck-ctrl">
-            <button type="button" class="deck-btn" id="deck-prev" aria-label="Previous tool channel">&lt;</button>
-            <button type="button" class="deck-btn" id="deck-next" aria-label="Next tool channel">&gt;</button>
-            <button type="button" class="deck-btn" id="deck-play" aria-label="Pause channel cycle">Pause</button>
+  </header>
+  <div class="rfs-scroll-region" id="page">
+    <main aria-label="Real-Fruit-Snacks" tabindex="0">
+      <section id="top" class="hero" aria-labelledby="main-heading" tabindex="-1">
+        <div class="opening">
+          <p class="eyebrow">Built local-first</p>
+          <h1 id="main-heading" tabindex="-1">Real-Fruit-Snacks</h1>
+          <p class="intro">Open-source tools for your desktop, browser and terminal.</p>
+          <div class="actions">
+            <a class="rfs-btn rfs-btn-beacon" href="https://real-fruit-snacks.github.io/#catalog">Browse tools <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-right"></use></svg></a>
+            <a class="rfs-btn rfs-btn-outline" href="https://github.com/Real-Fruit-Snacks" rel="me">GitHub <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
           </div>
         </div>
-        <div class="deck-dwell" aria-hidden="true"><div class="deck-dwell-bar is-running" id="deck-dwell-bar"></div></div>
-
-        <div class="deck-stage" role="tabpanel" id="deck-panel" aria-labelledby="ch-tab-0" aria-live="polite">
-          <div>
-            <div class="deck-tool-top">
-              <h2 class="deck-tool-name" id="deck-name">SCREEN-MARK</h2>
-              <div class="deck-tool-tags">
-                <span class="deck-pill is-lang" id="deck-lang">[rust]</span>
-                <span class="deck-pill" id="deck-os">Windows · Linux</span>
-              </div>
-            </div>
-            <p class="deck-tool-desc" id="deck-desc">Screenshot capture and annotation in pure Rust.</p>
-          </div>
-
-          <div class="deck-pipe">
-            <div class="bay is-in">
-              <div class="bay-main">
-                <span class="bay-tag">[in]</span>
-                <span class="bay-val" id="deck-in">Ctrl + PrintScreen</span>
-              </div>
-            </div>
-
-            <div class="deck-conduit">
-              <span class="conduit-rail" aria-hidden="true"></span>
-              <span class="conduit-core" id="deck-proc"><span id="deck-proc-repo">[screen-mark]</span> <span id="deck-proc-note">local binary</span></span>
-              <span class="conduit-rail" aria-hidden="true"></span>
-            </div>
-
-            <div class="bay is-out">
-              <div class="bay-main">
-                <span class="bay-tag">[ok]</span>
-                <span class="bay-val" id="deck-out">screen-mark_2026-11-05_091412.png</span>
-              </div>
-              <div class="bay-beam" id="deck-beam" aria-hidden="true"></div>
-            </div>
-          </div>
-
-          <div class="deck-actions">
-            <div class="deck-links">
-              <a id="deck-docs-link" href="https://real-fruit-snacks.github.io/screen-mark/">Docs</a>
-              <a id="deck-repo-link" href="https://github.com/Real-Fruit-Snacks/screen-mark">GitHub</a>
-            </div>
-            <button type="button" class="deck-copy" id="deck-copy-btn">Copy git clone</button>
-          </div>
-        </div>
-
-        <div class="dmx-bank-wrap">
-          <div class="dmx-bank" id="dmx-bank" role="tablist" aria-label="Select Real-Fruit-Snacks tool channel">
-            <button type="button" class="dmx-ch" id="ch-tab-0" role="tab" data-ch="0" aria-selected="true" tabindex="0" style="--ch-bar-dark:#316896;--ch-bar-light:#164669;--rest:0.18" title="screen-mark (Rust)">
-              <span class="dmx-num">01</span><span class="dmx-slug">screen-mark</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-1" role="tab" data-ch="1" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#3a77aa;--ch-bar-light:#194f78;--rest:0.20" title="port-sync (Rust)">
-              <span class="dmx-num">02</span><span class="dmx-slug">port-sync</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-2" role="tab" data-ch="2" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#4586bd;--ch-bar-light:#1d5886;--rest:0.22" title="carify (sh / PowerShell)">
-              <span class="dmx-num">03</span><span class="dmx-slug">carify</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-3" role="tab" data-ch="3" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#5396ce;--ch-bar-light:#216194;--rest:0.24" title="certapi (C#)">
-              <span class="dmx-num">04</span><span class="dmx-slug">certapi</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-4" role="tab" data-ch="4" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#62a5db;--ch-bar-light:#266a9e;--rest:0.27" title="identity-gen (HTML)">
-              <span class="dmx-num">05</span><span class="dmx-slug">identity-gen</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-5" role="tab" data-ch="5" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#72b4e6;--ch-bar-light:#2c72a6;--rest:0.29" title="amazon-order-sync (Rust)">
-              <span class="dmx-num">06</span><span class="dmx-slug">amazon-order-sync</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-6" role="tab" data-ch="6" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#82bfe8;--ch-bar-light:#3278a8;--rest:0.31" title="powershell-toolbox (PowerShell)">
-              <span class="dmx-num">07</span><span class="dmx-slug">powershell-toolbox</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-7" role="tab" data-ch="7" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#8eaac0;--ch-bar-light:#496c87;--rest:0.33" title="pwn-broker (Python)">
-              <span class="dmx-num">08</span><span class="dmx-slug">pwn-broker</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-8" role="tab" data-ch="8" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#c47448;--ch-bar-light:#8b5232;--rest:0.35" title="pwn-shop (Python)">
-              <span class="dmx-num">09</span><span class="dmx-slug">pwn-shop</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-9" role="tab" data-ch="9" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#df6b30;--ch-bar-light:#b24b18;--rest:0.37" title="pwn-playbooks (Markdown)">
-              <span class="dmx-num">10</span><span class="dmx-slug">pwn-playbooks</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-10" role="tab" data-ch="10" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#eb6c2b;--ch-bar-light:#c44d14;--rest:0.39" title="pwn-report (Python)">
-              <span class="dmx-num">11</span><span class="dmx-slug">pwn-report</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-11" role="tab" data-ch="11" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#f06e2b;--ch-bar-light:#d15316;--rest:0.41" title="open-file (TypeScript)">
-              <span class="dmx-num">12</span><span class="dmx-slug">open-file</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-12" role="tab" data-ch="12" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#f89048;--ch-bar-light:#cc601c;--rest:0.45" title="hash-bait (Rust)">
-              <span class="dmx-num">13</span><span class="dmx-slug">hash-bait</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-13" role="tab" data-ch="13" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#fca45c;--ch-bar-light:#be641e;--rest:0.47" title="cred-spray (Python)">
-              <span class="dmx-num">14</span><span class="dmx-slug">cred-spray</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-14" role="tab" data-ch="14" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#ffb872;--ch-bar-light:#b06620;--rest:0.50" title="ad-sweep (Rust)">
-              <span class="dmx-num">15</span><span class="dmx-slug">ad-sweep</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-15" role="tab" data-ch="15" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#ffbe78;--ch-bar-light:#ac6621;--rest:0.50" title="shell-tunnel (Go)">
-              <span class="dmx-num">16</span><span class="dmx-slug">shell-tunnel</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <button type="button" class="dmx-ch" id="ch-tab-16" role="tab" data-ch="16" aria-selected="false" tabindex="-1" style="--ch-bar-dark:#ffd192;--ch-bar-light:#9e6622;--rest:0.52" title="disk-sift (Rust)">
-              <span class="dmx-num">17</span><span class="dmx-slug">disk-sift</span>
-              <span class="dmx-track" aria-hidden="true"><span class="dmx-fill-clip"><span class="dmx-fill"></span></span><span class="dmx-cap"></span></span>
-            </button>
-            <div class="dmx-summary" aria-hidden="true">
-              <span class="dmx-summary-lx"><span class="night">LX 263</span><span class="day">LX 512</span></span>
-              <span class="dmx-summary-meta">17 ACTIVE<span class="dmx-summary-scope"> · LOCAL</span></span>
-            </div>
-          </div>
+        <div class="panorama" aria-hidden="true">
+          <picture class="only-dark">
+            <source media="(prefers-reduced-motion: reduce)" srcset="/assets/afterglow-dark.svg">
+            <img src="/assets/afterglow-dark.svg#dawn" width="2320" height="800" alt="" fetchpriority="high">
+          </picture>
+          <picture class="only-light">
+            <source media="(prefers-reduced-motion: reduce)" srcset="/assets/afterglow-light.svg">
+            <img src="/assets/afterglow-light.svg#dawn" width="2320" height="800" alt="" loading="lazy">
+          </picture>
         </div>
       </section>
-      <p class="more"><a href="https://real-fruit-snacks.github.io/">Full 17-tool catalog &amp; proof desk</a><span class="more-sep" aria-hidden="true">·</span><code>real-fruit-snacks.github.io</code></p>
-    </div>
+      <section id="projects" class="wrap projects" aria-labelledby="projects-heading" tabindex="-1">
+        <div class="project-nav">
+          <h2 id="projects-heading">Projects</h2>
+          <div id="stepper" hidden>
+            <span id="count" aria-hidden="true"></span>
+            <button type="button" class="icon-btn" id="prev" aria-label="Previous project" title="Previous project" data-rfs-icon-click="part-arrow-l">
+              <svg class="rfs-icon rfs-icon-live" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="rfs-p rfs-p-tail rfs-p-accent" d="M20.5 12H19.75"/><path class="rfs-p rfs-p-shaft" d="M15.75 12H5"/><path class="rfs-p rfs-p-head" d="M10.5 5.5 4 12 10.5 18.5"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="next" aria-label="Next project" title="Next project" data-rfs-icon-click="part-arrow-r">
+              <svg class="rfs-icon rfs-icon-live" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="rfs-p rfs-p-tail rfs-p-accent" d="M3.5 12H4.25"/><path class="rfs-p rfs-p-shaft" d="M8.25 12H19"/><path class="rfs-p rfs-p-head" d="M13.5 5.5 20 12 13.5 18.5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="tabs" role="tablist" aria-label="Choose a project" hidden></div>
+        <p id="announce" class="sr" role="status"></p>
+        <div class="showcase">
+          <div role="region" id="screen-mark" class="project" aria-labelledby="screen-mark-name">
+            <div class="details">
+              <p class="platform">Windows · Linux</p>
+              <h3 id="screen-mark-name">Screen Mark</h3>
+              <p class="description">Capture a window or region, point out a detail and cover private information. Copy the result or save it as a PNG.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/screen-mark/" class="rfs-btn rfs-btn-beacon">Get Screen Mark <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/screen-mark" class="source" aria-label="Source code for Screen Mark">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/screen-mark-dark.webp" aria-label="Enlarge Screen Mark preview">
+              <img class="only-dark" src="/assets/examples/screen-mark-dark.webp" width="1140" height="771" alt="The markup toolbar above a lake scene with an arrow pointing to a group of birds." loading="lazy">
+              <img class="only-light" src="/assets/examples/screen-mark-light.webp" width="1140" height="771" alt="The markup toolbar above a lake scene with an arrow pointing to a group of birds." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="open-file" class="project" aria-labelledby="open-file-name">
+            <div class="details">
+              <p class="platform">Browser · Windows · macOS · Linux</p>
+              <h3 id="open-file-name">Open File</h3>
+              <p class="description">Practice chess offline. Play a game, explore a position and compare suggested moves on the analysis board.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/open-file/" class="rfs-btn rfs-btn-beacon">Play chess <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/open-file" class="source" aria-label="Source code for Open File">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/open-file-dark.webp" aria-label="Enlarge Open File preview">
+              <img class="only-dark" src="/assets/examples/open-file-dark.webp" width="1280" height="950" alt="The Open File analysis board alongside suggested moves and a position evaluation." loading="lazy">
+              <img class="only-light" src="/assets/examples/open-file-light.webp" width="1280" height="950" alt="The Open File analysis board alongside suggested moves and a position evaluation." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="disk-sift" class="project" aria-labelledby="disk-sift-name">
+            <div class="details">
+              <p class="platform">Windows</p>
+              <h3 id="disk-sift-name">Disk Sift</h3>
+              <p class="description">See which folders take up space on a Windows drive. Pick a block on the map to find the files behind it.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/disk-sift/" class="rfs-btn rfs-btn-beacon">Get Disk Sift <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/disk-sift" class="source" aria-label="Source code for Disk Sift">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/disk-sift-dark.webp" aria-label="Enlarge Disk Sift preview">
+              <img class="only-dark" src="/assets/examples/disk-sift-dark.webp" width="1240" height="816" alt="A sample disk scan with file categories, storage totals and a map of folders." loading="lazy">
+              <img class="only-light" src="/assets/examples/disk-sift-light.webp" width="1240" height="816" alt="A sample disk scan with file categories, storage totals and a map of folders." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="identity-gen" class="project" aria-labelledby="identity-gen-name">
+            <div class="details">
+              <p class="platform">Browser</p>
+              <h3 id="identity-gen-name">Identity Gen</h3>
+              <p class="description">Create fictional profiles for a mockup or a test. Choose an avatar style and export the result in your browser.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/identity-gen/" class="rfs-btn rfs-btn-beacon">Create a profile <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/identity-gen" class="source" aria-label="Source code for Identity Gen">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/identity-gen-dark.webp" aria-label="Enlarge Identity Gen preview">
+              <img class="only-dark" src="/assets/examples/identity-gen-dark.webp" width="1227" height="901" alt="The avatar picker with a preview and a gallery of illustration styles." loading="lazy">
+              <img class="only-light" src="/assets/examples/identity-gen-light.webp" width="1227" height="901" alt="The avatar picker with a preview and a gallery of illustration styles." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="stage-floor" class="project" aria-labelledby="stage-floor-name">
+            <div class="details">
+              <p class="platform">Windows · Browser · Android</p>
+              <h3 id="stage-floor-name">Stage Floor</h3>
+              <p class="description">Follow your T3 Code agents in a pixel art studio. Try the sample floor before connecting a project.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/stage-floor/" class="rfs-btn rfs-btn-beacon">Try Stage Floor <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/stage-floor" class="source" aria-label="Source code for Stage Floor">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/stage-floor-dark.webp" aria-label="Enlarge Stage Floor preview">
+              <img class="only-dark" src="/assets/examples/stage-floor-dark.webp" width="1280" height="850" alt="A pixel art office with agent desks, a project sidebar and an active thread." loading="lazy">
+              <img class="only-light" src="/assets/examples/stage-floor-light.webp" width="1280" height="850" alt="A pixel art office with agent desks, a project sidebar and an active thread." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="carify" class="project" aria-labelledby="carify-name">
+            <div class="details">
+              <p class="platform">Windows · macOS · Linux</p>
+              <h3 id="carify-name">Carify</h3>
+              <p class="description">Prepare videos for Uconnect USB playback. Review the video and audio tracks before making an MP4.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/carify/" class="rfs-btn rfs-btn-beacon">Explore Carify <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/carify" class="source" aria-label="Source code for Carify">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/carify-dark.webp" aria-label="Enlarge Carify preview">
+              <img class="only-dark" src="/assets/examples/carify-dark.webp" width="1152" height="541" alt="The conversion preview compares video and audio tracks before and after encoding." loading="lazy">
+              <img class="only-light" src="/assets/examples/carify-light.webp" width="1152" height="541" alt="The conversion preview compares video and audio tracks before and after encoding." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="certapi" class="project" aria-labelledby="certapi-name">
+            <div class="details">
+              <p class="platform">Windows</p>
+              <h3 id="certapi-name">CertAPI</h3>
+              <p class="description">Send an HTTPS request with a client certificate from the Windows store. Inspect the response status and body.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/certapi/" class="rfs-btn rfs-btn-beacon">Get CertAPI <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/certapi" class="source" aria-label="Source code for CertAPI">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/certapi-dark.webp" aria-label="Enlarge CertAPI preview">
+              <img class="only-dark" src="/assets/examples/certapi-dark.webp" width="1220" height="800" alt="An example request and formatted JSON response in the Windows client." loading="lazy">
+              <img class="only-light" src="/assets/examples/certapi-light.webp" width="1220" height="800" alt="An example request and formatted JSON response in the Windows client." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="port-sync" class="project" aria-labelledby="port-sync-name">
+            <div class="details">
+              <p class="platform">Windows</p>
+              <h3 id="port-sync-name">Port Sync</h3>
+              <p class="description">Keep the listening port in qBittorrent in sync with the port forwarded by Proton VPN. Check both values in one place.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/port-sync/" class="rfs-btn rfs-btn-beacon">Get Port Sync <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/port-sync" class="source" aria-label="Source code for Port Sync">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/port-sync-dark.webp" aria-label="Enlarge Port Sync preview">
+              <img class="only-dark" src="/assets/examples/port-sync-dark.webp" width="810" height="579" alt="Port Sync shows that Proton VPN and qBittorrent both use port 49218." loading="lazy">
+              <img class="only-light" src="/assets/examples/port-sync-light.webp" width="810" height="579" alt="Port Sync shows that Proton VPN and qBittorrent both use port 49218." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="amazon-order-sync" class="project" aria-labelledby="amazon-order-sync-name">
+            <div class="details">
+              <p class="platform">Windows · Linux</p>
+              <h3 id="amazon-order-sync-name">Amazon Order Sync</h3>
+              <p class="description">Save your Amazon order history as local Markdown notes. Browse orders by month and review individual purchases.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/amazon-order-sync/" class="rfs-btn rfs-btn-beacon">View the setup <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/amazon-order-sync" class="source" aria-label="Source code for Amazon Order Sync">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/amazon-order-sync-dark.webp" aria-label="Enlarge Amazon Order Sync preview">
+              <img class="only-dark" src="/assets/examples/amazon-order-sync-dark.webp" width="1227" height="895" alt="Fictional orders grouped by month in the local order dashboard." loading="lazy">
+              <img class="only-light" src="/assets/examples/amazon-order-sync-light.webp" width="1227" height="895" alt="Fictional orders grouped by month in the local order dashboard." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="powershell-toolbox" class="project" aria-labelledby="powershell-toolbox-name">
+            <div class="details">
+              <p class="platform">Windows · Linux</p>
+              <h3 id="powershell-toolbox-name">PowerShell Toolbox</h3>
+              <p class="description">List your GitHub repositories and make a digest of project activity. Choose a format and copy the PowerShell command.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/powershell-toolbox/" class="rfs-btn rfs-btn-beacon">View the scripts <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/powershell-toolbox" class="source" aria-label="Source code for PowerShell Toolbox">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/powershell-toolbox-dark.webp" aria-label="Enlarge PowerShell Toolbox preview">
+              <img class="only-dark" src="/assets/examples/powershell-toolbox-dark.webp" width="1152" height="653" alt="The list script with format controls, a table of example repositories and a copyable command." loading="lazy">
+              <img class="only-light" src="/assets/examples/powershell-toolbox-light.webp" width="1152" height="653" alt="The list script with format controls, a table of example repositories and a copyable command." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+        </div>
+        <template id="unavailable">
+          <div class="missing">
+            <p role="status">[!] Preview unavailable</p>
+            <button class="rfs-btn rfs-btn-outline" type="button">Retry preview</button>
+          </div>
+        </template>
+        <template id="copy-template">
+          <div class="clone">
+            <button type="button" class="copy"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-copy"></use></svg> Copy git clone</button>
+            <span role="status"></span>
+            <input type="text" aria-label="Git clone command" spellcheck="false" readonly hidden>
+          </div>
+        </template>
+      </section>
+      <dialog class="rfs-dialog" id="zoom" aria-labelledby="zoom-title" aria-describedby="caption">
+        <div class="zoom-bar">
+          <h2 id="zoom-title">Project preview</h2>
+          <button type="button" class="rfs-btn rfs-btn-outline" id="scale" hidden>Full size</button>
+          <button type="button" class="icon-btn" id="close" aria-label="Close preview" title="Close preview" autofocus><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-close"></use></svg></button>
+        </div>
+        <div class="zoom-canvas" role="region" aria-label="Project image"></div>
+        <p id="caption"></p>
+      </dialog>
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <a href="#top" class="foot-name">Real-Fruit-Snacks</a>
+        <nav aria-label="Resources">
+          <a href="https://real-fruit-snacks.github.io/">Tool catalog</a>
+          <a href="https://real-fruit-snacks.github.io/rfs-themes/">Themes</a>
+          <a href="https://real-fruit-snacks.github.io/rfs-brand/">Brand manual</a>
+          <a href="https://github.com/Real-Fruit-Snacks">GitHub <svg class="rfs-icon" width="16" height="16" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+        </nav>
+      </div>
+    </footer>
   </div>
-</main>
-
-<footer>
-  <span class="org"><img class="mark-dark" src="icon.svg" alt="" width="24" height="24"><img class="mark-light" src="assets/rfs-mark-light.svg" alt="" width="24" height="24">REAL-FRUIT-SNACKS</span>
-  <span class="foot">
-    <a href="https://real-fruit-snacks.github.io/rfs-themes/">Themes</a>
-    <a href="https://real-fruit-snacks.github.io/rfs-brand/">Brand guide</a>
-    <button class="theme" type="button" hidden aria-label="Toggle between Beacon Horizon dark theme and Alabaster Day light theme">
-      <span class="sw" aria-hidden="true"></span>
-      <span class="night">LX 263 Dark</span>
-      <span class="day">LX 512 Light</span>
-    </button>
-  </span>
-</footer>
-
-<script>
-(() => {
-  const root = document.documentElement;
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  const btn = document.querySelector(".theme");
-
-  const rendered = () => (meta.content === "light" ? "light" : "dark");
-
-  const sync = () => {
-    const mode = rendered();
-    btn.setAttribute("aria-pressed", String(mode === "light"));
-    for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
-      m.content = mode === "light" ? "#f5f7f9" : "#050507";
-    }
-  };
-
-  btn.hidden = false;
-  sync();
-  addEventListener("storage", (e) => {
-    if (e.key !== "rfs-theme" && e.key !== "color-scheme") return;
-    meta.content = e.newValue === "light" ? "light" : "dark";
-    sync();
-  });
-
-  btn.addEventListener("click", () => {
-    const target = rendered() === "dark" ? "light" : "dark";
-    const apply = () => {
-      try {
-        if (target === "dark") {
-          localStorage.removeItem("rfs-theme");
-          localStorage.removeItem("color-scheme");
-        } else {
-          localStorage.setItem("rfs-theme", "light");
-          localStorage.setItem("color-scheme", "light");
-        }
-      } catch (e) {}
-      meta.content = target;
-      sync();
-    };
-    if (!document.startViewTransition) return apply();
-    const b = btn.getBoundingClientRect();
-    const x = b.left + b.width / 2;
-    const y = b.top + b.height / 2;
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    root.style.setProperty("--vt-x", `${x.toFixed(1)}px`);
-    root.style.setProperty("--vt-y", `${y.toFixed(1)}px`);
-    root.style.setProperty("--vt-r", `${r.toFixed(1)}px`);
-    const vt = document.startViewTransition(apply);
-    Promise.allSettled([vt.ready, vt.updateCallbackDone, vt.finished]);
-  });
-
-  // Interactive 16-channel Cyclorama Signal Patch Bay + 3x6 DMX Cue Matrix
-  const TOOLS = [
-    {
-      repo: "screen-mark",
-      lang: "[rust]",
-      os: "Windows · Linux",
-      desc: "Screenshot capture and annotation in pure Rust.",
-      inVal: "Ctrl + PrintScreen",
-      proc: "local binary",
-      outVal: "screen-mark_2026-11-05_091412.png",
-    },
-    {
-      repo: "port-sync",
-      lang: "[rust]",
-      os: "Windows",
-      desc: "Keeps qBittorrent's port synced to Proton VPN.",
-      inVal: "Port pair 51037->51037",
-      proc: "every 15 s",
-      outVal: "listening port updated: 48213 -> 51037",
-    },
-    {
-      repo: "carify",
-      lang: "[sh · ps1]",
-      os: "Win · macOS · Linux",
-      desc: "Convert video for Uconnect USB playback, via ffmpeg.",
-      inVal: "HEVC 10-bit · 1080p · AC3 5.1",
-      proc: "via ffmpeg",
-      outVal: "H.264 8-bit · 720p · AAC stereo",
-    },
-    {
-      repo: "certapi",
-      lang: "[c#]",
-      os: "Windows",
-      desc: "mTLS API client for the Windows certificate store.",
-      inVal: "a client certificate in CurrentUser\\My",
-      proc: "mTLS handshake",
-      outVal: "200 OK; the key never left the store",
-    },
-    {
-      repo: "identity-gen",
-      lang: "[html]",
-      os: "Offline Browser",
-      desc: "Offline generator for throwaway signup identities.",
-      inVal: "a signup form that wants too much",
-      proc: "zero network",
-      outVal: "a stand-in: name, handle, passphrase",
-    },
-    {
-      repo: "amazon-order-sync",
-      lang: "[rust]",
-      os: "Win · Linux · macOS",
-      desc: "Syncs your Amazon orders into local Markdown notes.",
-      inVal: "Amazon's order history",
-      proc: "local sync",
-      outVal: "one Order-<id>.md per order",
-    },
-    {
-      repo: "powershell-toolbox",
-      lang: "[ps1]",
-      os: "Windows",
-      desc: "PowerShell scripts that list, review and prune GitHub repos.",
-      inVal: "every repo your gh login sees",
-      proc: "standalone ps1",
-      outVal: "one at a time: keep, archive or delete",
-    },
-    {
-      repo: "pwn-broker",
-      lang: "[python]",
-      os: "Kali Linux",
-      desc: "Keeps HackTheBox targets, notes, creds, and tools in order.",
-      inVal: "pwn-broker new",
-      proc: "workspace cli",
-      outVal: "2026-11-16_htb_forest.finished.tar.gz",
-    },
-    {
-      repo: "pwn-shop",
-      lang: "[python]",
-      os: "Kali Linux",
-      desc: "Tool packages for pwn-broker, built from upstream releases.",
-      inVal: "an upstream release, pinned by SHA-256",
-      proc: "sha256 verified",
-      outVal: "kerbrute-1.0.3-1.zip",
-    },
-    {
-      repo: "pwn-playbooks",
-      lang: "[md]",
-      os: "Kali Linux",
-      desc: "Playbooks for pwn-broker: read into the note, fill in, run.",
-      inVal: ":Pb smb in the note window",
-      proc: "note template",
-      outVal: "Playbook: SMB enumeration, to fill in",
-    },
-    {
-      repo: "pwn-report",
-      lang: "[python]",
-      os: "Kali Linux",
-      desc: "Private, evidence-linked reports from pwn-broker archives.",
-      inVal: "2026-11-16_htb_forest.finished.tar.gz",
-      proc: "offline render",
-      outVal: "report.md, every file with its SHA-256",
-    },
-    {
-      repo: "open-file",
-      lang: "[ts]",
-      os: "Offline Browser",
-      desc: "Learn and play chess in your browser, offline.",
-      inVal: "a blunder in one of your games",
-      proc: "local stockfish",
-      outVal: "a puzzle made from it",
-    },
-    {
-      repo: "hash-bait",
-      lang: "[rust]",
-      os: "Windows · Linux",
-      desc: "Drop poisoned shortcuts on SMB shares to coerce NTLM hashes.",
-      inVal: "//dc1/public + responder IP",
-      proc: "drop · clean",
-      outVal: "poisoned .url/.scf/.xml, NetNTLMv2",
-    },
-    {
-      repo: "cred-spray",
-      lang: "[python]",
-      os: "Windows · Linux",
-      desc: "Bounded, protocol-aware credential spraying.",
-      inVal: "scan.xml + credentials.txt",
-      proc: "lockout guard",
-      outVal: "results.json, 7 explicit statuses",
-    },
-    {
-      repo: "ad-sweep",
-      lang: "[rust]",
-      os: "Windows · Linux",
-      desc: "Runs isolated Active Directory enumeration with NetExec.",
-      inVal: "10.0.0.1-2 + credentials.txt",
-      proc: "isolated nxc",
-      outVal: "ordered results.json per target",
-    },
-    {
-      repo: "shell-tunnel",
-      lang: "[go]",
-      os: "Windows · Linux",
-      desc: "Static SSH server for bind and reverse shells, PTY and SFTP.",
-      inVal: "./build.sh reverse 10.10.14.5:4444",
-      proc: "static go ssh",
-      outVal: "PTY shell, SFTP & -L/-R/-D via ssh",
-    },
-    {
-      repo: "disk-sift",
-      lang: "[rust]",
-      os: "Windows",
-      desc: "Find large files and unused apps on Windows drives.",
-      inVal: "fixed NTFS drive (C:\\)",
-      proc: "parallel rust scan",
-      outVal: "ranked caches, old files & unused apps",
-    },
-  ];
-
-  const deck = document.getElementById("rfs-deck");
-  if (deck) {
-    const bank = document.getElementById("dmx-bank");
-    const chBtns = Array.from(deck.querySelectorAll("[data-ch]"));
-    const elPanel = document.getElementById("deck-panel");
-    const elMeta = document.getElementById("deck-ch-meta");
-    const elName = document.getElementById("deck-name");
-    const elLang = document.getElementById("deck-lang");
-    const elOs = document.getElementById("deck-os");
-    const elDesc = document.getElementById("deck-desc");
-    const elIn = document.getElementById("deck-in");
-    const elProcRepo = document.getElementById("deck-proc-repo");
-    const elProcNote = document.getElementById("deck-proc-note");
-    const elOut = document.getElementById("deck-out");
-    const elBeam = document.getElementById("deck-beam");
-    const elDocs = document.getElementById("deck-docs-link");
-    const elRepo = document.getElementById("deck-repo-link");
-    const elCopy = document.getElementById("deck-copy-btn");
-    const elDwell = document.getElementById("deck-dwell-bar");
-    const btnPrev = document.getElementById("deck-prev");
-    const btnNext = document.getElementById("deck-next");
-    const btnPlay = document.getElementById("deck-play");
-
-    let active = 0;
-    let paused = false;
-    let copyTimer = 0;
-
-    const restartDwell = () => {
-      if (!elDwell) return;
-      elDwell.classList.remove("is-running");
-      void elDwell.offsetWidth;
-      if (!paused) elDwell.classList.add("is-running");
-    };
-
-    const selectChannel = (idx, sweep = true) => {
-      active = ((idx % TOOLS.length) + TOOLS.length) % TOOLS.length;
-      const t = TOOLS[active];
-      elMeta.textContent = `CH ${String(active + 1).padStart(2, "0")} / ${String(TOOLS.length).padStart(2, "0")}`;
-      elName.textContent = t.repo.toUpperCase();
-      elLang.textContent = t.lang;
-      elOs.textContent = t.os;
-      elDesc.textContent = t.desc;
-      elIn.textContent = t.inVal;
-      if (elProcRepo) elProcRepo.textContent = `[${t.repo}]`;
-      if (elProcNote) elProcNote.textContent = t.proc;
-      elOut.textContent = t.outVal;
-      elDocs.href = `https://real-fruit-snacks.github.io/${t.repo}/`;
-      elRepo.href = `https://github.com/Real-Fruit-Snacks/${t.repo}`;
-      elCopy.removeAttribute("data-copied");
-      elCopy.textContent = "Copy git clone";
-      if (elPanel && chBtns[active]?.id) elPanel.setAttribute("aria-labelledby", chBtns[active].id);
-
-      chBtns.forEach((b, i) => {
-        const hit = i === active;
-        b.setAttribute("aria-selected", String(hit));
-        b.tabIndex = hit ? 0 : -1;
-      });
-
-      if (sweep && elBeam) {
-        elBeam.classList.remove("is-sweeping");
-        void elBeam.offsetWidth;
-        elBeam.classList.add("is-sweeping");
-      }
-      restartDwell();
-    };
-
-    // Edge-based live-geometry 2D spatial navigation (preserves native scroll at boundaries)
-    const findSpatialNeighbor = (current, dir) => {
-      const tol = 2;
-      const cur = current.getBoundingClientRect();
-      const curCx = (cur.left + cur.right) / 2;
-      const curCy = (cur.top + cur.bottom) / 2;
-      const aligned = [];
-      const fallback = [];
-
-      for (const cand of chBtns) {
-        if (cand === current) continue;
-        if (typeof cand.checkVisibility === "function" && !cand.checkVisibility()) continue;
-        const r = cand.getBoundingClientRect();
-        if (r.width === 0 && r.height === 0) continue;
-
-        let gap = -1;
-        let overlap = false;
-        let perp = 0;
-
-        if (dir === "ArrowRight" && r.left >= cur.right - tol) {
-          gap = Math.max(0, r.left - cur.right);
-          overlap = r.bottom > cur.top + tol && r.top < cur.bottom - tol;
-          perp = Math.abs((r.top + r.bottom) / 2 - curCy);
-        } else if (dir === "ArrowLeft" && r.right <= cur.left + tol) {
-          gap = Math.max(0, cur.left - r.right);
-          overlap = r.bottom > cur.top + tol && r.top < cur.bottom - tol;
-          perp = Math.abs((r.top + r.bottom) / 2 - curCy);
-        } else if (dir === "ArrowDown" && r.top >= cur.bottom - tol) {
-          gap = Math.max(0, r.top - cur.bottom);
-          overlap = r.right > cur.left + tol && r.left < cur.right - tol;
-          perp = Math.abs((r.left + r.right) / 2 - curCx);
-        } else if (dir === "ArrowUp" && r.bottom <= cur.top + tol) {
-          gap = Math.max(0, cur.top - r.bottom);
-          overlap = r.right > cur.left + tol && r.left < cur.right - tol;
-          perp = Math.abs((r.left + r.right) / 2 - curCx);
-        }
-
-        if (gap >= 0) {
-          (overlap ? aligned : fallback).push({ el: cand, gap, perp, score: gap + 2.5 * perp });
-        }
-      }
-
-      if (aligned.length) {
-        aligned.sort((a, b) => a.gap - b.gap || a.perp - b.perp);
-        return aligned[0].el;
-      }
-      if (fallback.length) {
-        fallback.sort((a, b) => a.score - b.score);
-        return fallback[0].el;
-      }
-      return null;
-    };
-
-    chBtns.forEach((b) => {
-      b.addEventListener("click", () => selectChannel(Number(b.dataset.ch), true));
-    });
-
-    if (bank) {
-      bank.addEventListener("keydown", (e) => {
-        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-        const target = e.composedPath()[0];
-        if (!chBtns.includes(target)) return;
-
-        let nextEl = null;
-        if (e.key === "Home") nextEl = chBtns[0];
-        else if (e.key === "End") nextEl = chBtns[chBtns.length - 1];
-        else if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
-          nextEl = findSpatialNeighbor(target, e.key);
-        }
-        if (!nextEl) return;
-
-        e.preventDefault();
-        selectChannel(Number(nextEl.dataset.ch), true);
-        nextEl.focus();
-        nextEl.scrollIntoView({ block: "nearest", inline: "nearest" });
-      });
-    }
-
-    if (btnPrev) btnPrev.addEventListener("click", () => selectChannel(active - 1, true));
-    if (btnNext) btnNext.addEventListener("click", () => selectChannel(active + 1, true));
-    if (btnPlay) {
-      btnPlay.addEventListener("click", () => {
-        paused = !paused;
-        deck.classList.toggle("is-paused", paused);
-        btnPlay.textContent = paused ? "Play" : "Pause";
-        btnPlay.classList.toggle("is-active", paused);
-        btnPlay.setAttribute("aria-label", paused ? "Resume channel cycle" : "Pause channel cycle");
-        if (!paused) restartDwell();
-      });
-    }
-
-    if (elDwell) {
-      elDwell.addEventListener("animationend", () => {
-        if (!paused) selectChannel(active + 1, true);
-      });
-    }
-
-    if (elCopy) {
-      elCopy.addEventListener("click", async () => {
-        const cmd = `git clone https://github.com/Real-Fruit-Snacks/${TOOLS[active].repo}.git`;
-        clearTimeout(copyTimer);
-        try {
-          await navigator.clipboard.writeText(cmd);
-          elCopy.setAttribute("data-copied", "");
-          elCopy.textContent = "[ok] copied";
-        } catch {
-          elCopy.textContent = "copy failed";
-        }
-        copyTimer = setTimeout(() => {
-          elCopy.removeAttribute("data-copied");
-          elCopy.textContent = "Copy git clone";
-        }, 1800);
-      });
-    }
-
-    selectChannel(0, true);
-  }
-})();
-</script>
 </body>
 </html>

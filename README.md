@@ -1,21 +1,44 @@
 # rfs.tools
 
-The front door at rfs.tools, one page pointing at GitHub
+Find local-first tools from Real-Fruit-Snacks
 
-Live at **[https://rfs.tools/](https://rfs.tools/)** in the **Cyclorama Dawn — Steel & Beacon Orange** identity. No build step, no frameworks, zero third-party requests.
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/assets/cover-light.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover-light.svg#intro">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg#intro">
+  <img src="docs/assets/cover-dark.svg" width="100%" alt="rfs.tools beside an orange sunrise over an alpine lake.">
+</picture>
 
-| File | Purpose |
-|---|---|
-| `index.html` | Self-contained front door with Cyclorama Dawn tokens, `RFS` stencil wordmark, and interactive 17-channel Signal Patch Bay + 3×6 DMX Cue Matrix |
-| `fonts/` | Self-hosted SIL OFL variable WOFF2 files (`Big Shoulders Stencil`, `Albert Sans`, `Azeret Mono`) |
-| `icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-*.png`, `manifest.webmanifest` | Copied directly from `rfs-brand/brand/web/` |
-| `assets/og.png` | `1280×640` org social preview copied from `rfs-brand/brand/social/rfs-social-org-dark-1280x640.png` |
-| `CNAME` | Custom domain (`rfs.tools`) for GitHub Pages |
+[Visit rfs.tools](https://rfs.tools/) ·
+[Browse the catalog](https://real-fruit-snacks.github.io/#catalog) ·
+[See all repositories](https://real-fruit-snacks.github.io/#repositories)
 
-## Theme & Motion
+## Quick start
 
-- Defaults to **Beacon Horizon Dark (`LX 263`, `#050507`)** via `<meta name="color-scheme" content="dark">` with an explicit **Alabaster Day Light (`LX 512`, `#F5F7F9`)** toggle persisted in `localStorage` (`color-scheme`).
-- Animations, Beacon proof-beam sweeps, and radial View Transitions are enabled by default; auto-cycling pauses on hover, focus, or the `Pause` control.
+Open [Projects](https://rfs.tools/#projects) and choose a tool to see it in use.
+Start with [Screen Mark](https://rfs.tools/#screen-mark) for screenshots or
+[Open File](https://rfs.tools/#open-file) for a game of chess.
 
-Full interactive catalog: **[https://real-fruit-snacks.github.io/](https://real-fruit-snacks.github.io/)**  
-Brand system: **[https://github.com/Real-Fruit-Snacks/rfs-brand](https://github.com/Real-Fruit-Snacks/rfs-brand)**
+- Check the supported platforms before opening a project.
+- Enlarge a screenshot and switch to full size to read the details.
+- Open the source or copy a Git command to clone the repository.
+- Share the address of the selected project.
+
+## Preview locally
+
+From the repository root, run `python -m http.server 8000 --bind 127.0.0.1`.
+Open [the local site](http://127.0.0.1:8000/) in a browser.
+The site serves its own fonts, artwork, icons and scripts.
+There is no build step to preview it.
+
+## Documentation
+
+The [site guide](docs/SITE.md) explains how to update a project, rebuild
+the artwork and check the page before publishing.
+See the [brand manual](https://real-fruit-snacks.github.io/rfs-brand/) for design guidance.
+
+## License
+
+The bundled fonts use the [SIL Open Font License](assets/fonts/OFL.txt).
+Check each project’s repository for the license that applies to its code.

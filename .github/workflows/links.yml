@@ -1,11 +1,9 @@
-name: links
+name: Site
 
-# Links in the front-door page and README. Monthly as well, because external targets
-# can move without this repository changing.
 on:
   push:
     branches: [main]
-    paths: ['README.md', 'index.html', '.github/workflows/links.yml']
+  pull_request:
   schedule:
     - cron: '29 6 4 * *'
   workflow_dispatch:
@@ -14,18 +12,62 @@ permissions:
   contents: read
 
 jobs:
+  artwork:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Real-Fruit-Snacks/rfs-brand
+          ref: d2ef44bb612369c529de9ee9b457629ae8a82260
+          path: brand-source
+          sparse-checkout: |
+            /tools/
+            /brand/org.toml
+            /brand/tokens/rfs.tokens.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r scripts/requirements.txt
+      - run: python scripts/artwork.py brand-source --check
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.64.1
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Test project links, previews and fallbacks
+        run: |
+          node --check theme.js
+          node --check projects.js
+          node --test scripts/site.test.mjs
+
   lychee:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: lycheeverse/lychee-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: >-
             --no-progress --max-retries 4 --retry-wait-time 10 --timeout 30
-            --accept 200,206,429 --exclude-all-private
-            --exclude '\$\{'
-            README.md index.html
+            --accept 200,206 --scheme https
+            README.md 'docs/*.md' index.html 404.html
           fail: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}

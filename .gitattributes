@@ -1,4 +1,7 @@
 * text=auto eol=lf
 *.png binary
-*.ico binary
+*.webp binary
 *.woff2 binary
+*.ico binary
+# Keep product SVGs byte-identical to their published sources.
+assets/tools/*.svg -text whitespace=cr-at-eol

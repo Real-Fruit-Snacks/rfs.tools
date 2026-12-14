@@ -1,0 +1,15 @@
+# Local instructions and working files
+AGENTS.md
+AGENTS.override.md
+.codex/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.env
+.env.local
+node_modules/
+playwright-report/
+test-results/
+/brand-source/
+.venv/

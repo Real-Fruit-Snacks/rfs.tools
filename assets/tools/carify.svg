@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Carify">
+  <defs>
+    <linearGradient id="app-ico-cyc-rise" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#050507" />
+      <stop offset=".52" stop-color="#050507" />
+      <stop offset="1" stop-color="#245D85" stop-opacity=".24" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#050507" />
+  <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-rise)" opacity=".72" />
+  <rect x=".625" y=".625" width="62.75" height="62.75" rx="13.375" fill="none" stroke="#374653" stroke-width="1.25" />
+  <g id="app-sym-carify">
+    <path fill="#74B8E8" d="M14 26 18 14Q19 12 22 12H42Q45 12 46 14L50 26H45L41 17H23L19 26Z"/>
+    <path fill="#1F547A" d="M23 17H41L45 27H19Z"/>
+    <path fill="#0D2438" d="M37 17H41L45 27H25Z"/>
+    <path fill="#F5F7F9" d="M10 32 14 26H50L54 32V50L52 52H46V46H18V52H12L10 50Z"/>
+    <path fill="#050507" d="M14 32 21 34V39L14 37ZM50 32 43 34V39L50 37ZM23 30H41V46H23Z"/>
+    <path fill="#F06E2B" d="M27 31 39 38 27 45Z"/>
+  </g>
+</svg>
