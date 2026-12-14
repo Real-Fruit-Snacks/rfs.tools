@@ -1,0 +1,303 @@
+// All the links and projects are usable without JavaScript.
+(() => {
+  "use strict";
+
+  const section = document.querySelector("#projects");
+  const entries = Array.from(section.querySelectorAll(".project"));
+  const slugs = entries.map((entry) => entry.id);
+  const tabs = section.querySelector("#tabs");
+  const stepper = section.querySelector("#stepper");
+  const announce = section.querySelector("#announce");
+  const count = section.querySelector("#count");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const title = (entry) => entry.querySelector("h3").textContent;
+  const number = (n) => String(n).padStart(2, "0");
+
+  let current = -1;
+  let previousRequest = 0;
+  let copyTimer;
+
+  function resetCopy() {
+    clearTimeout(copyTimer);
+    previousRequest += 1;
+    if (current < 0) return;
+    const clone = entries[current].querySelector(".clone");
+    clone.querySelector("input").hidden = true;
+    clone.querySelector('[role="status"]').textContent = "";
+  }
+
+  async function copyCommand(entry) {
+    resetCopy();
+    const request = previousRequest;
+    const input = entry.querySelector(".clone input");
+    const message = entry.querySelector('.clone [role="status"]');
+    message.classList.remove("error");
+    try {
+      await navigator.clipboard.writeText(input.value);
+      if (request !== previousRequest) return;
+      message.textContent = "[ok] Command copied";
+      copyTimer = setTimeout(resetCopy, 3200);
+    } catch {
+      if (request !== previousRequest) return;
+      input.hidden = false;
+      message.classList.add("error");
+      message.textContent = "[i] Select and copy the command below.";
+      input.focus();
+      input.select();
+    }
+  }
+
+  function addCopy(entry) {
+    const fragment = document.querySelector("#copy-template").content.cloneNode(true);
+    const repo = entry.querySelector(".source").href;
+    const field = fragment.querySelector("input");
+    field.value = "git clone " + repo + ".git";
+    field.addEventListener("click", () => field.select());
+    const button = fragment.querySelector("button");
+    button.setAttribute("aria-label", "Copy git clone command for " + title(entry));
+    button.addEventListener("click", () => copyCommand(entry));
+    entry.querySelector(".details").append(fragment);
+  }
+
+  const dialog = document.querySelector("#zoom");
+  const canvas = dialog.querySelector(".zoom-canvas");
+  const scale = dialog.querySelector("#scale");
+  let drag;
+
+  function setScale(full) {
+    canvas.classList.toggle("full", full);
+    scale.textContent = full ? "Fit image" : "Full size";
+    if (full) {
+      canvas.tabIndex = 0;
+      canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
+      canvas.scrollTop = (canvas.scrollHeight - canvas.clientHeight) / 2;
+    } else {
+      canvas.removeAttribute("tabindex");
+      canvas.scrollTop = 0;
+      canvas.scrollLeft = 0;
+    }
+  }
+
+  function sizePreview() {
+    if (!dialog.open) return;
+    const image = canvas.querySelector("img");
+    const w = Number(image.getAttribute("width"));
+    const h = Number(image.getAttribute("height"));
+    const bar = dialog.querySelector(".zoom-bar").offsetHeight;
+    const limit = Math.max(110, Math.min(innerHeight * 0.73, innerHeight * 0.94 - bar - 69));
+    dialog.style.setProperty("--height", limit + "px");
+    dialog.style.setProperty("--pixels", w + 2 + "px");
+    dialog.style.setProperty("--natural", Math.max(340, Math.min(w, (w / h) * limit) + 2) + "px");
+    scale.hidden = w <= canvas.clientWidth && h <= limit;
+    if (scale.hidden) setScale(false);
+  }
+
+  function showPreview(entry) {
+    const photo = entry.querySelector(".preview .only-" + document.documentElement.dataset.theme);
+    const large = photo.cloneNode(false);
+    large.className = "";
+    large.loading = "eager";
+    dialog.querySelector("h2").textContent = title(entry);
+    dialog.querySelector("#caption").textContent = photo.alt;
+    large.alt = "";
+    canvas.replaceChildren(large);
+    setScale(false);
+    scale.hidden = false;
+    if (!dialog.open) dialog.showModal();
+    sizePreview();
+    dialog.scrollTop = 0;
+  }
+
+  function bindPreview(entry) {
+    const link = entry.querySelector(".preview");
+    const failure = document.querySelector("#unavailable").content.firstElementChild.cloneNode(true);
+    const retry = failure.querySelector("button");
+    const status = failure.querySelector("p");
+    const active = () => link.querySelector(".only-" + document.documentElement.dataset.theme);
+    let loading;
+    let attempt = 0;
+    failure.hidden = true;
+    link.after(failure);
+
+    function refresh() {
+      const photo = active();
+      const missing = photo.complete && !photo.naturalWidth;
+      link.href = photo.src;
+      if (loading === photo && !photo.complete) return;
+      loading = null;
+      const recover = document.activeElement === retry;
+      link.hidden = missing;
+      failure.hidden = !missing;
+      retry.removeAttribute("aria-disabled");
+      retry.removeAttribute("aria-busy");
+      if (missing) status.textContent = "[!] Preview unavailable";
+      if (!missing && recover) link.focus({ preventScroll: true });
+    }
+
+    for (const image of link.querySelectorAll("img")) {
+      image.addEventListener("load", refresh);
+      image.addEventListener("error", refresh);
+    }
+    document.addEventListener("rfs-theme-change", refresh);
+    retry.addEventListener("click", () => {
+      const photo = active();
+      if (loading === photo) return;
+      loading = photo;
+      retry.setAttribute("aria-disabled", "true");
+      retry.setAttribute("aria-busy", "true");
+      status.textContent = "[i] Loading preview";
+      photo.loading = "eager";
+      // Request a fresh resource even when the browser cached a failed load.
+      const source = new URL(photo.src);
+      source.searchParams.set("retry", ++attempt);
+      photo.src = source.href;
+    });
+    link.addEventListener("click", (event) => {
+      if (!dialog.showModal || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      // Touch browsers may open a dialog without focusing the link first.
+      link.focus({ preventScroll: true });
+      showPreview(entry);
+    });
+    refresh();
+  }
+
+  scale.addEventListener("click", () => {
+    const full = !canvas.classList.contains("full");
+    setScale(full);
+    if (full) canvas.focus({ preventScroll: true });
+  });
+  // Use native touch scrolling, with equivalent mouse dragging and arrow keys.
+  canvas.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button !== 0 || !canvas.classList.contains("full"))
+      return;
+    if (event.target !== canvas.firstElementChild) return;
+    event.preventDefault();
+    drag = { x: event.clientX + canvas.scrollLeft, y: event.clientY + canvas.scrollTop };
+    canvas.setPointerCapture(event.pointerId);
+    canvas.dataset.dragging = "";
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!drag || !canvas.hasPointerCapture(event.pointerId)) return;
+    canvas.scrollTo(drag.x - event.clientX, drag.y - event.clientY);
+  });
+  canvas.addEventListener("lostpointercapture", () => {
+    drag = null;
+    delete canvas.dataset.dragging;
+  });
+  dialog.querySelector("#close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    )
+      dialog.close();
+  });
+  window.addEventListener("resize", sizePreview);
+  document.addEventListener("rfs-theme-change", () => {
+    if (dialog.open) showPreview(entries[current]);
+  });
+
+  function addTab(entry, index) {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    // Native fragment scrolling would otherwise place the selector above the viewport.
+    const slug = slugs[index];
+    entry.id = "panel-" + slug;
+    tab.id = "select-" + slug;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-label", title(entry));
+    tab.setAttribute("aria-controls", entry.id);
+    tab.title = title(entry);
+    const mark = document.createElement("img");
+    mark.alt = "";
+    mark.width = 52;
+    mark.height = 52;
+    mark.src = "/assets/tools/" + slug + ".svg";
+    const label = document.createElement("span");
+    label.textContent = title(entry);
+    tab.append(mark, label);
+    tab.addEventListener("click", () => select(index, "picker"));
+    tabs.append(tab);
+    entry.setAttribute("role", "tabpanel");
+    entry.setAttribute("aria-labelledby", tab.id);
+    bindPreview(entry);
+    addCopy(entry);
+    return tab;
+  }
+
+  function select(index, origin = "link") {
+    const next = (index + entries.length) % entries.length;
+    if (next !== current) {
+      resetCopy();
+      current = next;
+      const panel = entries[current];
+      entries.forEach((entry, i) => {
+        entry.hidden = i !== current;
+        buttons[i].setAttribute("aria-selected", String(i === current));
+        buttons[i].tabIndex = i === current ? 0 : -1;
+      });
+      count.textContent = number(current + 1) + " / " + number(entries.length);
+      announce.textContent =
+        origin === "step" ? title(panel) + ", " + (current + 1) + " of " + entries.length : "";
+      if (origin !== "link") {
+        if (!reduce.matches && panel.animate) {
+          panel.animate(
+            [
+              { opacity: 0.6, transform: "translateY(5px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 235, easing: "cubic-bezier(.16,1,.3,1)" },
+          );
+        }
+      }
+    }
+    if (origin !== "link" && location.hash !== "#" + slugs[current]) {
+      try {
+        history.replaceState(null, "", "#" + slugs[current]);
+      } catch {
+        // An embedded or local preview may block changes to the address bar.
+      }
+    }
+    if (origin === "keys") buttons[current].focus();
+  }
+
+  const buttons = entries.map(addTab);
+  tabs.addEventListener("keydown", (event) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    const next = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: entries.length - 1 };
+    const columns = getComputedStyle(tabs).gridTemplateColumns.split(" ").length;
+    if (columns < entries.length) {
+      next.ArrowDown = current + columns;
+      next.ArrowUp = current - columns;
+    }
+    if (!Object.hasOwn(next, event.key)) return;
+    event.preventDefault();
+    select(next[event.key], "keys");
+  });
+  document.querySelector("#prev").addEventListener("click", () => select(current - 1, "step"));
+  document.querySelector("#next").addEventListener("click", () => select(current + 1, "step"));
+
+  function route() {
+    if (dialog.open) dialog.close();
+    const id = location.hash.slice(1).replace(/^tool=/, "");
+    const index = slugs.indexOf(id);
+    if (index !== -1) select(index);
+    else if (current === -1) select(0);
+    // A native #projects jump can finish after the visitor has tabbed into the picker.
+    if (id === "projects" && section.contains(document.activeElement)) return;
+    if (index !== -1 || ["rfs-deck", "deck-name", "projects"].includes(id)) {
+      section.scrollIntoView({ block: "start" });
+      section.focus({ preventScroll: true });
+    }
+  }
+
+  window.addEventListener("hashchange", route);
+  tabs.hidden = false;
+  stepper.hidden = false;
+  route();
+})();
