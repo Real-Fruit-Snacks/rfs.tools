@@ -50,24 +50,23 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <script src="/theme.js"></script>
+  <script src="/theme.js?v=3.3.0"></script>
   <link rel="preload" href="/assets/fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/rfs-fonts.css">
-  <link rel="stylesheet" href="/assets/rfs.css">
-  <link rel="stylesheet" href="/assets/rfs-components.css">
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/assets/rfs-motion.js" defer></script>
-  <script src="/projects.js" defer></script>
+  <link rel="stylesheet" href="/assets/rfs.css?v=3.3.0">
+  <link rel="stylesheet" href="/assets/rfs-components.css?v=3.3.0">
+  <link rel="stylesheet" href="/styles.css?v=3.3.0">
+  <script src="/assets/rfs-motion.js?v=3.3.0" defer></script>
+  <script src="/projects.js?v=3.3.0" defer></script>
 </head>
 <body class="rfs-shell">
   <a class="skip" href="#main-heading">Skip to content</a>
   <header class="rfs-shell-header">
     <div class="wrap mast">
       <a class="home" href="#top" aria-label="rfs.tools home">
-        <img src="/assets/rfs-mark-dark.svg" class="only-dark" alt="" width="40" height="40">
-        <img src="/assets/rfs-mark-light.svg" class="only-light" alt="" width="40" height="40">
+        <img src="/assets/rfs-avatar-dark-512.png" alt="" width="40" height="40">
         rfs.tools
       </a>
       <nav aria-label="Main">
@@ -117,6 +116,7 @@
             </button>
           </div>
         </div>
+        <p id="current-project" aria-hidden="true"></p>
         <div id="tabs" role="tablist" aria-label="Choose a project" hidden></div>
         <p id="announce" class="sr" role="status"></p>
         <div class="showcase">
@@ -277,6 +277,38 @@
             <a class="preview" href="/assets/examples/powershell-toolbox-dark.webp" aria-label="Enlarge PowerShell Toolbox preview">
               <img class="only-dark" src="/assets/examples/powershell-toolbox-dark.webp" width="1152" height="653" alt="The list script with format controls, a table of example repositories and a copyable command." loading="lazy">
               <img class="only-light" src="/assets/examples/powershell-toolbox-light.webp" width="1152" height="653" alt="The list script with format controls, a table of example repositories and a copyable command." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="privacynotes-backup-opener" class="project" aria-labelledby="privacynotes-backup-opener-name">
+            <div class="details">
+              <p class="platform">Browser</p>
+              <h3 id="privacynotes-backup-opener-name">PrivacyNotes Backup Opener</h3>
+              <p class="description">Download the opener, then open it offline to read a PrivacyNotes backup. Enter your recovery phrase only in the local app.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/privacynotes-backup-opener/" class="rfs-btn rfs-btn-beacon">Get the offline opener <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/privacynotes-backup-opener" class="source" aria-label="Source code for PrivacyNotes Backup Opener">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/privacynotes-backup-opener-dark.webp" aria-label="Enlarge PrivacyNotes Backup Opener preview">
+              <img class="only-dark" src="/assets/examples/privacynotes-backup-opener-dark.webp" width="1200" height="800" alt="The offline PrivacyNotes app with a file chooser and an empty recovery phrase field." loading="lazy">
+              <img class="only-light" src="/assets/examples/privacynotes-backup-opener-light.webp" width="1200" height="800" alt="The offline PrivacyNotes app with a file chooser and an empty recovery phrase field." loading="lazy">
+              <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
+            </a>
+          </div>
+          <div role="region" id="pwn-term" class="project" aria-labelledby="pwn-term-name">
+            <div class="details">
+              <p class="platform">Windows · Linux</p>
+              <h3 id="pwn-term-name">pwn-term</h3>
+              <p class="description">Work in two terminal panes side by side. Keep a build in view while you run tests or browse files in another session.</p>
+              <div class="actions">
+                <a href="https://real-fruit-snacks.github.io/pwn-term/" class="rfs-btn rfs-btn-beacon">Get pwn-term <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-arrow-up-right"></use></svg></a>
+                <a href="https://github.com/Real-Fruit-Snacks/pwn-term" class="source" aria-label="Source code for pwn-term">Source code <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-code"></use></svg></a>
+              </div>
+            </div>
+            <a class="preview" href="/assets/examples/pwn-term-dark.webp" aria-label="Enlarge pwn-term preview">
+              <img class="only-dark" src="/assets/examples/pwn-term-dark.webp" width="1200" height="800" alt="Two terminal panes showing a successful test run and a list of notes." loading="lazy">
+              <img class="only-light" src="/assets/examples/pwn-term-light.webp" width="1200" height="800" alt="Two terminal panes showing a successful test run and a list of notes." loading="lazy">
               <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
             </a>
           </div>

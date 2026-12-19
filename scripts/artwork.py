@@ -170,6 +170,8 @@ def render(brand):
             if "#intro:target" not in svg:
                 raise ValueError("Check the README animation selectors in the brand kit")
             yield f"docs/assets/cover-{theme}.svg", (svg.rstrip() + "\n").encode()
+            still = resvg_py.svg_to_bytes(svg_string=svg, skip_system_fonts=True)
+            yield f"docs/assets/cover-{theme}.png", bytes(still)
             if theme == "dark":
                 social = kit.mc.compose(config, theme, tmp, social=True)
                 png = resvg_py.svg_to_bytes(svg_string=social, skip_system_fonts=True)

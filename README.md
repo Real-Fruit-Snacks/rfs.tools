@@ -3,8 +3,8 @@
 Find local-first tools from Real-Fruit-Snacks
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/assets/cover-light.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover-dark.svg">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/assets/cover-light.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover-light.svg#intro">
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg#intro">
   <img src="docs/assets/cover-dark.svg" width="100%" alt="rfs.tools beside an orange sunrise over an alpine lake.">
