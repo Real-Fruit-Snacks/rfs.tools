@@ -3,6 +3,7 @@
   "use strict";
   const root = document.documentElement;
   const color = document.querySelector('meta[name="theme-color"]');
+  const scheme = document.querySelector('meta[name="color-scheme"]');
   const preference = "rfs-theme";
 
   function saved() {
@@ -17,6 +18,7 @@
 
   function apply(value) {
     root.dataset.theme = value;
+    scheme.content = value;
     color.content = value === "light" ? "#F5F7F9" : "#050507";
   }
 
@@ -57,7 +59,7 @@
       const button = document.querySelector("#theme");
       const reduce = matchMedia("(prefers-reduced-motion: reduce)");
       let requested = root.dataset.theme;
-      let pending;
+      let changing = false;
 
       function describe() {
         button.title = requested === "dark" ? "Switch to light theme" : "Switch to dark theme";
@@ -70,6 +72,46 @@
         document.dispatchEvent(new Event("rfs-theme-change"));
       }
 
+      async function renderTheme() {
+        // A burst of toggles changes the destination, never the active reveal.
+        if (changing) return;
+        changing = true;
+        try {
+          while (requested !== root.dataset.theme) {
+            if (!document.startViewTransition || reduce.matches || document.hidden) {
+              commit();
+              break;
+            }
+            const rect = button.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            const radius =
+              Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 2;
+            const transition = document.startViewTransition(commit);
+            try {
+              await transition.ready;
+              if (!reduce.matches) {
+                root.animate(
+                  { clipPath: [0, radius].map((r) => "circle(" + r + "px at " + x + "px " + y + "px)") },
+                  {
+                    duration: 440,
+                    easing: "cubic-bezier(.16,1,.3,1)",
+                    pseudoElement: "::view-transition-new(root)",
+                  },
+                );
+              }
+            } catch {
+              // A background tab may skip the animation but still apply the theme.
+            }
+            await transition.finished;
+          }
+        } catch {
+          commit();
+        } finally {
+          changing = false;
+        }
+      }
+
       function toggle() {
         requested = requested === "dark" ? "light" : "dark";
         try {
@@ -77,46 +119,13 @@
         } catch {
           // The current tab can still change theme when storage is unavailable.
         }
-        pending?.skipTransition();
-        if (!document.startViewTransition || reduce.matches) {
-          commit();
-          return;
-        }
-        const rect = button.getBoundingClientRect();
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
-        const radius =
-          Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 2;
-        const transition = document.startViewTransition(commit);
-        pending = transition;
-        transition.ready
-          .then(() => {
-            if (pending !== transition || reduce.matches) return;
-            root.animate(
-              { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-              {
-                duration: 440,
-                easing: "cubic-bezier(.16,1,.3,1)",
-                pseudoElement: "::view-transition-new(root)",
-              },
-            );
-          })
-          .catch(() => {
-            // Rapid switches can skip a reveal. The update still commits.
-          });
-        transition.finished.finally(() => {
-          if (pending === transition) pending = undefined;
-        });
+        renderTheme();
       }
 
       window.addEventListener("storage", (event) => {
         if (event.key !== null && ![preference, "color-scheme"].includes(event.key)) return;
         requested = saved();
-        pending?.skipTransition();
-        commit();
-      });
-      reduce.addEventListener("change", () => {
-        if (reduce.matches) pending?.skipTransition();
+        renderTheme();
       });
       describe();
       button.addEventListener("click", toggle);

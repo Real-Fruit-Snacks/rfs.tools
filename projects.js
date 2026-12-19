@@ -9,6 +9,7 @@
   const stepper = section.querySelector("#stepper");
   const announce = section.querySelector("#announce");
   const count = section.querySelector("#count");
+  const currentProject = section.querySelector("#current-project");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const title = (entry) => entry.querySelector("h3").textContent;
   const number = (n) => String(n).padStart(2, "0");
@@ -241,6 +242,7 @@
         buttons[i].setAttribute("aria-selected", String(i === current));
         buttons[i].tabIndex = i === current ? 0 : -1;
       });
+      currentProject.textContent = title(panel);
       count.textContent = number(current + 1) + " / " + number(entries.length);
       announce.textContent =
         origin === "step" ? title(panel) + ", " + (current + 1) + " of " + entries.length : "";
@@ -300,4 +302,32 @@
   tabs.hidden = false;
   stepper.hidden = false;
   route();
+
+  // The browser can restore its own fragment position after our first hash jump.
+  // Recheck the first layout only. Never pull someone back after they interact.
+  const firstHash = location.hash;
+  if (slugs.includes(firstHash.slice(1).replace(/^tool=/, ""))) {
+    const input = new AbortController();
+    const cancel = () => input.abort();
+    const options = { passive: true, signal: input.signal };
+    for (const type of ["pointerdown", "wheel", "keydown", "touchstart", "hashchange"]) {
+      window.addEventListener(type, cancel, options);
+    }
+    window.addEventListener(
+      "pageshow",
+      async () => {
+        await document.fonts.ready;
+        requestAnimationFrame(() => {
+          if (!input.signal.aborted && location.hash === firstHash && document.activeElement === section) {
+            const top = document.querySelector("#page").getBoundingClientRect().top;
+            if (Math.abs(section.getBoundingClientRect().top - top) > 2) {
+              section.scrollIntoView({ block: "start", behavior: "instant" });
+            }
+          }
+          cancel();
+        });
+      },
+      { once: true, signal: input.signal },
+    );
+  }
 })();

@@ -67,9 +67,13 @@ for (const [width, height] of [
     const panel = page.getByRole("tabpanel");
     const dialog = page.getByRole("dialog");
     assert.ok((await tabs.count()) > 1);
+    for (const id of ["screen-mark", "privacynotes-backup-opener", "pwn-term"]) {
+      assert.equal(await page.locator("#select-" + id).count(), 1);
+    }
     for (const theme of ["dark", "light"]) {
       if (theme === "light") await page.locator("#theme").click();
       assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
+      assert.equal(await page.locator('meta[name="color-scheme"]').getAttribute("content"), theme);
       for (const tab of await tabs.all()) {
         await tab.click();
         const slug = new URL(page.url()).hash.slice(1);
@@ -161,4 +165,70 @@ test("Projects, images and the recovery page work without scripts", async (t) =>
   await page.goto(origin + "/404.html");
   await page.locator(".hero a").first().click();
   assert.equal(page.url(), origin + "/");
+});
+
+test("Quick changes settle on the last choice, including in the recovery page", async (t) => {
+  const page = await localPage(t, 820, 650);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(origin + "/");
+  await page.evaluate(() => {
+    const toggle = document.querySelector("#theme");
+    for (let i = 0; i < 7; i++) toggle.click();
+  });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+  await page.goto(origin + "/404.html");
+  assert.equal(await page.locator('meta[name="theme-color"]').getAttribute("content"), "#F5F7F9");
+  assert.equal(await page.locator('meta[name="color-scheme"]').getAttribute("content"), "light");
+  await page.locator("#theme").click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+});
+
+test("Phone crops keep the sun centered and the entire flock in view", async (t) => {
+  const page = await localPage(t, 320, 568);
+  await page.goto(origin + "/");
+  for (const width of [320, 360, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 768 });
+    const frame = await page.locator(".panorama img:visible").boundingBox();
+    const center = frame.x + frame.width / 2;
+    assert.ok(Math.abs(center - width / 2) < 1);
+    // The right wing of the furthest bird ends 394 units past the sun.
+    assert.ok(center + (394 / 2320) * frame.width <= width - 10);
+  }
+});
+
+test("A landscape phone keeps the active project in view while stepping", async (t) => {
+  const page = await localPage(t, 667, 375);
+  await page.goto(origin + "/#tool=pwn-term");
+  await page.evaluate(() => document.fonts.ready);
+  for (const name of ["pwn-term", "PrivacyNotes Backup Opener", "PowerShell Toolbox"]) {
+    const selected = page.getByRole("tab", { selected: true });
+    assert.equal(await selected.getAttribute("aria-label"), name);
+    const box = await selected.boundingBox();
+    assert.ok(box.y >= 0 && box.y + box.height <= page.viewportSize().height);
+    await page.locator("#prev").click();
+  }
+});
+
+test("A late fragment jump respects manual scrolling", async (t) => {
+  const page = await localPage(t, 375, 667);
+  await page.addInitScript(() => {
+    window.addEventListener("pageshow", () => {
+      const region = document.querySelector("#page");
+      if (location.search === "?manual") region.dispatchEvent(new WheelEvent("wheel", { bubbles: true }));
+      region.scrollTop = region.scrollHeight;
+    });
+  });
+  for (const search of ["", "?manual"]) {
+    await page.goto(origin + "/" + search + "#privacynotes-backup-opener");
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    });
+    const offset = await page.evaluate(() => {
+      const region = document.querySelector("#page");
+      return document.querySelector("#projects").getBoundingClientRect().top - region.getBoundingClientRect().top;
+    });
+    if (search) assert.ok(offset < -20);
+    else assert.ok(Math.abs(offset) < 2);
+  }
 });
