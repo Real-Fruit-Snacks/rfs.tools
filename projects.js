@@ -7,12 +7,19 @@
   const slugs = entries.map((entry) => entry.id);
   const tabs = section.querySelector("#tabs");
   const stepper = section.querySelector("#stepper");
+  const chooser = section.querySelector("#project-choice");
+  const currentIcon = section.querySelector("#current-icon");
   const announce = section.querySelector("#announce");
   const count = section.querySelector("#count");
-  const currentProject = section.querySelector("#current-project");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const title = (entry) => entry.querySelector("h3").textContent;
   const number = (n) => String(n).padStart(2, "0");
+  const { reserveLabel } = window.RFS;
+  const names = entries.map(title);
+  const currentProject = reserveLabel(section.querySelector("#current-project"), ...names);
+  const copied = "[ok] Command copied";
+  const manual = "[i] Copy the selected command.";
+  const feedback = new Map();
 
   let current = -1;
   let previousRequest = 0;
@@ -24,26 +31,26 @@
     if (current < 0) return;
     const clone = entries[current].querySelector(".clone");
     clone.querySelector("input").hidden = true;
-    clone.querySelector('[role="status"]').textContent = "";
+    feedback.get(entries[current]).textContent = "";
   }
 
   async function copyCommand(entry) {
     resetCopy();
     const request = previousRequest;
     const input = entry.querySelector(".clone input");
-    const message = entry.querySelector('.clone [role="status"]');
+    const message = feedback.get(entry);
     message.classList.remove("error");
     try {
       await navigator.clipboard.writeText(input.value);
       if (request !== previousRequest) return;
-      message.textContent = "[ok] Command copied";
+      message.textContent = copied;
       copyTimer = setTimeout(resetCopy, 3200);
     } catch {
       if (request !== previousRequest) return;
       input.hidden = false;
       message.classList.add("error");
-      message.textContent = "[i] Select and copy the command below.";
-      input.focus();
+      message.textContent = manual;
+      input.focus({ preventScroll: true });
       input.select();
     }
   }
@@ -52,6 +59,7 @@
     const fragment = document.querySelector("#copy-template").content.cloneNode(true);
     const repo = entry.querySelector(".source").href;
     const field = fragment.querySelector("input");
+    feedback.set(entry, reserveLabel(fragment.querySelector('[role="status"]'), copied, manual));
     field.value = "git clone " + repo + ".git";
     field.addEventListener("click", () => field.select());
     const button = fragment.querySelector("button");
@@ -63,11 +71,15 @@
   const dialog = document.querySelector("#zoom");
   const canvas = dialog.querySelector(".zoom-canvas");
   const scale = dialog.querySelector("#scale");
+  const zoomTitle = reserveLabel(dialog.querySelector("h2"), ...names);
+  const caption = reserveLabel(dialog.querySelector("#caption"),
+    ...entries.map((entry) => entry.querySelector(".preview img").alt));
+  const scaleLabel = reserveLabel(scale, "Fit image");
   let drag;
 
   function setScale(full) {
     canvas.classList.toggle("full", full);
-    scale.textContent = full ? "Fit image" : "Full size";
+    scaleLabel.textContent = full ? "Fit image" : "Full size";
     if (full) {
       canvas.tabIndex = 0;
       canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
@@ -84,12 +96,7 @@
     const image = canvas.querySelector("img");
     const w = Number(image.getAttribute("width"));
     const h = Number(image.getAttribute("height"));
-    const bar = dialog.querySelector(".zoom-bar").offsetHeight;
-    const limit = Math.max(110, Math.min(innerHeight * 0.73, innerHeight * 0.94 - bar - 69));
-    dialog.style.setProperty("--height", limit + "px");
-    dialog.style.setProperty("--pixels", w + 2 + "px");
-    dialog.style.setProperty("--natural", Math.max(340, Math.min(w, (w / h) * limit) + 2) + "px");
-    scale.hidden = w <= canvas.clientWidth && h <= limit;
+    scale.hidden = w <= canvas.clientWidth && h <= canvas.clientHeight;
     if (scale.hidden) setScale(false);
   }
 
@@ -98,8 +105,8 @@
     const large = photo.cloneNode(false);
     large.className = "";
     large.loading = "eager";
-    dialog.querySelector("h2").textContent = title(entry);
-    dialog.querySelector("#caption").textContent = photo.alt;
+    zoomTitle.textContent = title(entry);
+    caption.textContent = photo.alt;
     large.alt = "";
     canvas.replaceChildren(large);
     setScale(false);
@@ -114,11 +121,13 @@
     const failure = document.querySelector("#unavailable").content.firstElementChild.cloneNode(true);
     const retry = failure.querySelector("button");
     const status = failure.querySelector("p");
+    const previewStatus = reserveLabel(status, "[i] Loading preview");
     const active = () => link.querySelector(".only-" + document.documentElement.dataset.theme);
     let loading;
     let attempt = 0;
     failure.hidden = true;
-    link.after(failure);
+    // Keep the mobile reading and focus order in sync with the stacked layout.
+    entry.querySelector(".actions").before(link, failure);
 
     function refresh() {
       const photo = active();
@@ -131,7 +140,7 @@
       failure.hidden = !missing;
       retry.removeAttribute("aria-disabled");
       retry.removeAttribute("aria-busy");
-      if (missing) status.textContent = "[!] Preview unavailable";
+      if (missing) previewStatus.textContent = "[!] Preview unavailable";
       if (!missing && recover) link.focus({ preventScroll: true });
     }
 
@@ -146,7 +155,7 @@
       loading = photo;
       retry.setAttribute("aria-disabled", "true");
       retry.setAttribute("aria-busy", "true");
-      status.textContent = "[i] Loading preview";
+      previewStatus.textContent = "[i] Loading preview";
       photo.loading = "eager";
       // Request a fresh resource even when the browser cached a failed load.
       const source = new URL(photo.src);
@@ -222,6 +231,7 @@
     const label = document.createElement("span");
     label.textContent = title(entry);
     tab.append(mark, label);
+    chooser.add(new Option(title(entry), slug));
     tab.addEventListener("click", () => select(index, "picker"));
     tabs.append(tab);
     entry.setAttribute("role", "tabpanel");
@@ -243,6 +253,8 @@
         buttons[i].tabIndex = i === current ? 0 : -1;
       });
       currentProject.textContent = title(panel);
+      chooser.value = slugs[current];
+      currentIcon.src = buttons[current].querySelector("img").src;
       count.textContent = number(current + 1) + " / " + number(entries.length);
       announce.textContent =
         origin === "step" ? title(panel) + ", " + (current + 1) + " of " + entries.length : "";
@@ -250,8 +262,8 @@
         if (!reduce.matches && panel.animate) {
           panel.animate(
             [
-              { opacity: 0.6, transform: "translateY(5px)" },
-              { opacity: 1, transform: "none" },
+              { opacity: 0.6 },
+              { opacity: 1 },
             ],
             { duration: 235, easing: "cubic-bezier(.16,1,.3,1)" },
           );
@@ -269,6 +281,23 @@
   }
 
   const buttons = entries.map(addTab);
+  chooser.addEventListener("change", () => select(chooser.selectedIndex, "picker"));
+  // A layout change can hide the focused picker before the resize callback runs.
+  let pickerFocus;
+  section.addEventListener("focusin", ({ target }) => {
+    pickerFocus = target === chooser || tabs.contains(target) ? target : null;
+  });
+  section.addEventListener("focusout", ({ target, relatedTarget }) => {
+    if (target === pickerFocus && (relatedTarget || target.getClientRects().length)) pickerFocus = null;
+  });
+  new ResizeObserver(() => {
+    if (!pickerFocus || pickerFocus.getClientRects().length) return;
+    const target = pickerFocus === chooser ? buttons[current] : chooser;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }).observe(tabs);
+  // Size the shared rows from every project without affecting the script-free list.
+  section.querySelector(".showcase").classList.add("rfs-panel-stack");
   tabs.addEventListener("keydown", (event) => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
     const next = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: entries.length - 1 };
