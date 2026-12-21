@@ -20,7 +20,7 @@ DAWN = """<style>
   #dawn:target .water0 { animation: ripple 2080ms ease-in-out }
   #dawn:target .water1 { animation: ripple 2080ms 320ms ease-in-out }
   @keyframes sunrise { from { transform: translateY(158px); opacity: .4 } }
-  @keyframes glide { from { transform: translate(-54px,15px) } }
+  @keyframes glide { from { transform: translate(42px,8px) } }
   @keyframes ripple { 50% { transform: translateX(10px); opacity: .56 } }
 }
 </style>"""

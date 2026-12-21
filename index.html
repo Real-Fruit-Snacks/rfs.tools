@@ -50,16 +50,16 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <script src="/theme.js?v=3.3.0"></script>
+  <script src="/theme.js?v=3.3.2"></script>
   <link rel="preload" href="/assets/fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/rfs-fonts.css">
-  <link rel="stylesheet" href="/assets/rfs.css?v=3.3.0">
-  <link rel="stylesheet" href="/assets/rfs-components.css?v=3.3.0">
-  <link rel="stylesheet" href="/styles.css?v=3.3.0">
-  <script src="/assets/rfs-motion.js?v=3.3.0" defer></script>
-  <script src="/projects.js?v=3.3.0" defer></script>
+  <link rel="stylesheet" href="/assets/rfs.css?v=3.3.2">
+  <link rel="stylesheet" href="/assets/rfs-components.css?v=3.3.2">
+  <link rel="stylesheet" href="/styles.css?v=3.3.2">
+  <script src="/assets/rfs-motion.js?v=3.3.2" defer></script>
+  <script src="/projects.js?v=3.3.2" defer></script>
 </head>
 <body class="rfs-shell">
   <a class="skip" href="#main-heading">Skip to content</a>
@@ -94,12 +94,12 @@
         </div>
         <div class="panorama" aria-hidden="true">
           <picture class="only-dark">
-            <source media="(prefers-reduced-motion: reduce)" srcset="/assets/afterglow-dark.svg">
-            <img src="/assets/afterglow-dark.svg#dawn" width="2320" height="800" alt="" fetchpriority="high">
+            <source media="(prefers-reduced-motion: reduce)" srcset="/assets/afterglow-dark.svg?v=3.3.2">
+            <img src="/assets/afterglow-dark.svg?v=3.3.2#dawn" width="2320" height="800" alt="" fetchpriority="high">
           </picture>
           <picture class="only-light">
-            <source media="(prefers-reduced-motion: reduce)" srcset="/assets/afterglow-light.svg">
-            <img src="/assets/afterglow-light.svg#dawn" width="2320" height="800" alt="" loading="lazy">
+            <source media="(prefers-reduced-motion: reduce)" srcset="/assets/afterglow-light.svg?v=3.3.2">
+            <img src="/assets/afterglow-light.svg?v=3.3.2#dawn" width="2320" height="800" alt="" loading="lazy">
           </picture>
         </div>
       </section>
@@ -111,18 +111,23 @@
             <button type="button" class="icon-btn" id="prev" aria-label="Previous project" title="Previous project" data-rfs-icon-click="part-arrow-l">
               <svg class="rfs-icon rfs-icon-live" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="rfs-p rfs-p-tail rfs-p-accent" d="M20.5 12H19.75"/><path class="rfs-p rfs-p-shaft" d="M15.75 12H5"/><path class="rfs-p rfs-p-head" d="M10.5 5.5 4 12 10.5 18.5"/></svg>
             </button>
+            <label class="project-picker">
+              <img id="current-icon" alt="" width="36" height="36">
+              <span id="current-project" aria-hidden="true"></span>
+              <svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-chevron-down"></use></svg>
+              <select id="project-choice" aria-label="Choose a project" aria-controls="project-preview"></select>
+            </label>
             <button type="button" class="icon-btn" id="next" aria-label="Next project" title="Next project" data-rfs-icon-click="part-arrow-r">
               <svg class="rfs-icon rfs-icon-live" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="rfs-p rfs-p-tail rfs-p-accent" d="M3.5 12H4.25"/><path class="rfs-p rfs-p-shaft" d="M8.25 12H19"/><path class="rfs-p rfs-p-head" d="M13.5 5.5 20 12 13.5 18.5"/></svg>
             </button>
           </div>
         </div>
-        <p id="current-project" aria-hidden="true"></p>
         <div id="tabs" role="tablist" aria-label="Choose a project" hidden></div>
         <p id="announce" class="sr" role="status"></p>
-        <div class="showcase">
+        <div class="showcase" id="project-preview">
           <div role="region" id="screen-mark" class="project" aria-labelledby="screen-mark-name">
             <div class="details">
-              <p class="platform">Windows · Linux</p>
+              <p class="platform">Windows, Linux</p>
               <h3 id="screen-mark-name">Screen Mark</h3>
               <p class="description">Capture a window or region, point out a detail and cover private information. Copy the result or save it as a PNG.</p>
               <div class="actions">
@@ -131,14 +136,14 @@
               </div>
             </div>
             <a class="preview" href="/assets/examples/screen-mark-dark.webp" aria-label="Enlarge Screen Mark preview">
-              <img class="only-dark" src="/assets/examples/screen-mark-dark.webp" width="1140" height="771" alt="The markup toolbar above a lake scene with an arrow pointing to a group of birds." loading="lazy">
-              <img class="only-light" src="/assets/examples/screen-mark-light.webp" width="1140" height="771" alt="The markup toolbar above a lake scene with an arrow pointing to a group of birds." loading="lazy">
+              <img class="only-dark" src="/assets/examples/screen-mark-dark.webp" width="1140" height="771" alt="A yellow arrow and box mark five geese above the lake in Screen Mark." loading="lazy">
+              <img class="only-light" src="/assets/examples/screen-mark-light.webp" width="1140" height="771" alt="A yellow arrow and box mark five geese above the lake in Screen Mark." loading="lazy">
               <span aria-hidden="true"><svg class="rfs-icon" width="20" height="20" aria-hidden="true"><use href="/assets/rfs-icons.svg#rfs-i-plus"></use></svg> Enlarge</span>
             </a>
           </div>
           <div role="region" id="open-file" class="project" aria-labelledby="open-file-name">
             <div class="details">
-              <p class="platform">Browser · Windows · macOS · Linux</p>
+              <p class="platform">Browser, Windows, macOS, Linux</p>
               <h3 id="open-file-name">Open File</h3>
               <p class="description">Practice chess offline. Play a game, explore a position and compare suggested moves on the analysis board.</p>
               <div class="actions">
@@ -186,7 +191,7 @@
           </div>
           <div role="region" id="stage-floor" class="project" aria-labelledby="stage-floor-name">
             <div class="details">
-              <p class="platform">Windows · Browser · Android</p>
+              <p class="platform">Windows, Browser, Android</p>
               <h3 id="stage-floor-name">Stage Floor</h3>
               <p class="description">Follow your T3 Code agents in a pixel art studio. Try the sample floor before connecting a project.</p>
               <div class="actions">
@@ -202,7 +207,7 @@
           </div>
           <div role="region" id="carify" class="project" aria-labelledby="carify-name">
             <div class="details">
-              <p class="platform">Windows · macOS · Linux</p>
+              <p class="platform">Windows, macOS, Linux</p>
               <h3 id="carify-name">Carify</h3>
               <p class="description">Prepare videos for Uconnect USB playback. Review the video and audio tracks before making an MP4.</p>
               <div class="actions">
@@ -250,7 +255,7 @@
           </div>
           <div role="region" id="amazon-order-sync" class="project" aria-labelledby="amazon-order-sync-name">
             <div class="details">
-              <p class="platform">Windows · Linux</p>
+              <p class="platform">Windows, Linux</p>
               <h3 id="amazon-order-sync-name">Amazon Order Sync</h3>
               <p class="description">Save your Amazon order history as local Markdown notes. Browse orders by month and review individual purchases.</p>
               <div class="actions">
@@ -266,7 +271,7 @@
           </div>
           <div role="region" id="powershell-toolbox" class="project" aria-labelledby="powershell-toolbox-name">
             <div class="details">
-              <p class="platform">Windows · Linux</p>
+              <p class="platform">Windows, Linux</p>
               <h3 id="powershell-toolbox-name">PowerShell Toolbox</h3>
               <p class="description">List your GitHub repositories and make a digest of project activity. Choose a format and copy the PowerShell command.</p>
               <div class="actions">
@@ -298,7 +303,7 @@
           </div>
           <div role="region" id="pwn-term" class="project" aria-labelledby="pwn-term-name">
             <div class="details">
-              <p class="platform">Windows · Linux</p>
+              <p class="platform">Windows, Linux</p>
               <h3 id="pwn-term-name">pwn-term</h3>
               <p class="description">Work in two terminal panes side by side. Keep a build in view while you run tests or browse files in another session.</p>
               <div class="actions">

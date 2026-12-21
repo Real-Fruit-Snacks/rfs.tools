@@ -63,7 +63,11 @@ for (const [width, height] of [
     );
     await page.goto(origin + "/#projects");
     await page.evaluate(() => document.fonts.ready);
-    const tabs = page.getByRole("tab");
+    const tabs = page.locator("#tabs button");
+    const chooser = page.getByRole("combobox", { name: "Choose a project" });
+    const compact = width === 390;
+    assert.equal(await chooser.isVisible(), compact);
+    assert.equal(await tabs.first().isVisible(), !compact);
     const panel = page.getByRole("tabpanel");
     const dialog = page.getByRole("dialog");
     assert.ok((await tabs.count()) > 1);
@@ -74,11 +78,14 @@ for (const [width, height] of [
       if (theme === "light") await page.locator("#theme").click();
       assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
       assert.equal(await page.locator('meta[name="color-scheme"]').getAttribute("content"), theme);
-      for (const tab of await tabs.all()) {
-        await tab.click();
+      for (const [index, tab] of (await tabs.all()).entries()) {
+        if (compact) await chooser.selectOption({ index });
+        else await tab.click();
         const slug = new URL(page.url()).hash.slice(1);
         assert.match(slug, /^[a-z0-9-]+$/);
         assert.equal(await tab.getAttribute("aria-selected"), "true");
+        assert.equal(await page.locator("#project-choice").inputValue(), slug);
+        assert.equal(await page.locator("#current-project").textContent(), await tab.getAttribute("aria-label"));
         assert.equal(await panel.getAttribute("id"), await tab.getAttribute("aria-controls"));
         assert.equal(await panel.locator("h3").textContent(), await tab.getAttribute("aria-label"));
         assert.equal(
@@ -108,14 +115,37 @@ for (const [width, height] of [
         assert.ok(await preview.evaluate((e) => document.activeElement === e));
       }
     }
-    await tabs.last().focus();
-    await page.keyboard.press("ArrowRight");
-    assert.ok(await tabs.first().evaluate((e) => document.activeElement === e));
+    if (compact) {
+      await chooser.focus();
+      await page.keyboard.press("Home");
+      assert.equal(await chooser.inputValue(), "screen-mark");
+    } else {
+      await tabs.last().focus();
+      await page.keyboard.press("ArrowRight");
+      assert.ok(await tabs.first().evaluate((e) => document.activeElement === e));
+    }
     await page.reload();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
     assert.equal(await tabs.first().getAttribute("aria-selected"), "true");
   });
 }
+
+test("Responsive project controls preserve keyboard focus", async (t) => {
+  const page = await localPage(t, 1280, 800);
+  await page.goto(origin + "/#port-sync");
+  const tab = page.locator("#select-port-sync");
+  const picker = page.locator("#project-choice");
+  await tab.focus();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.waitForSelector("#project-choice:focus");
+  assert.equal(await picker.inputValue(), "port-sync");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForSelector("#select-port-sync:focus");
+  await page.locator("#next").focus();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await picker.waitFor({ state: "visible" });
+  assert.ok(await page.locator("#next").evaluate((el) => document.activeElement === el));
+});
 
 test("A direct link and a blocked clipboard", async (t) => {
   const page = await localPage(t, 320, 640);
@@ -185,27 +215,120 @@ test("Quick changes settle on the last choice, including in the recovery page", 
 
 test("Phone crops keep the sun centered and the entire flock in view", async (t) => {
   const page = await localPage(t, 320, 568);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(origin + "/assets/afterglow-dark.svg#dawn");
+  const flock = await page.locator(".birds").evaluate((group) => {
+    const box = group.getBBox();
+    const frame = group.ownerSVGElement.viewBox.baseVal;
+    const shapes = new Set(Array.from(group.querySelectorAll("path"), (p) => p.getAttribute("d")));
+    const [glide] = group.getAnimations();
+    glide.pause();
+    const right = [0, 0.5, 1].map((time) => {
+      glide.currentTime = glide.effect.getTiming().duration * time;
+      const dx = new DOMMatrix(getComputedStyle(group).transform).e;
+      return (box.x + box.width + dx - frame.x) / frame.width;
+    });
+    return { poses: shapes.size, right };
+  });
+  assert.equal(flock.poses, 5);
+  // The geese face left, so the rightmost wing starts closest to the edge.
+  assert.ok(flock.right[0] > flock.right[1] && flock.right[1] > flock.right[2]);
   await page.goto(origin + "/");
   for (const width of [320, 360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 768 });
     const frame = await page.locator(".panorama img:visible").boundingBox();
     const center = frame.x + frame.width / 2;
     assert.ok(Math.abs(center - width / 2) < 1);
-    // The right wing of the furthest bird ends 394 units past the sun.
-    assert.ok(center + (394 / 2320) * frame.width <= width - 10);
+    assert.ok(frame.x + flock.right[0] * frame.width <= width - 10);
   }
 });
 
-test("A landscape phone keeps the active project in view while stepping", async (t) => {
-  const page = await localPage(t, 667, 375);
-  await page.goto(origin + "/#tool=pwn-term");
+test("Project controls, images and copy feedback keep their geometry", async (t) => {
+  const page = await localPage(t, 1366, 850);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText() {
+          if (window.blocked) throw new Error("Unavailable");
+        },
+      },
+    });
+  });
+  await page.goto(origin + "/#projects");
   await page.evaluate(() => document.fonts.ready);
-  for (const name of ["pwn-term", "PrivacyNotes Backup Opener", "PowerShell Toolbox"]) {
-    const selected = page.getByRole("tab", { selected: true });
-    assert.equal(await selected.getAttribute("aria-label"), name);
-    const box = await selected.boundingBox();
-    assert.ok(box.y >= 0 && box.y + box.height <= page.viewportSize().height);
-    await page.locator("#prev").click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const [width, em] of [[1366, 16], [390, 16], [320, 32]]) {
+    await page.setViewportSize({ width, height: 850 });
+    const shifts = await page.evaluate(async (size) => {
+      document.documentElement.style.fontSize = size + "px";
+      const section = document.querySelector("#projects");
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      await frame();
+      const measure = () => {
+        const panel = section.querySelector(".project:not([hidden])");
+        const top = section.getBoundingClientRect().top;
+        const rect = (el) => {
+          const b = el.getBoundingClientRect();
+          return [b.x, b.y - top, b.width, b.height, getComputedStyle(el).borderRadius];
+        };
+        return [
+          ...section.querySelectorAll("#prev, #next, #tabs, .project-picker, .showcase"),
+          ...panel.querySelectorAll(".details, .actions a, .copy, .preview"),
+        ].filter((el) => el.getClientRects().length).map(rect);
+      };
+      const initial = JSON.stringify(measure());
+      const changes = [];
+      function check(step) {
+        if (JSON.stringify(measure()) !== initial) changes.push(step);
+      }
+      const chooser = section.querySelector("#project-choice");
+      for (const [index, tab] of section.querySelectorAll('[role="tab"]').entries()) {
+        section.querySelector("#next").click();
+        check("Next");
+        if (chooser.clientWidth) {
+          chooser.selectedIndex = index;
+          chooser.dispatchEvent(new Event("change"));
+        } else {
+          tab.click();
+        }
+        await frame();
+        check(tab.id);
+      }
+      for (const blocked of [false, true]) {
+        window.blocked = blocked;
+        section.querySelector(".project:not([hidden]) .copy").click();
+        await frame();
+        check(blocked ? "Manual copy" : "Copied");
+      }
+      section.querySelector("#prev").click();
+      check("Previous");
+      return changes;
+    }, em);
+    assert.deepEqual(shifts, [], `Shift at ${width}px with ${em}px text`);
+  }
+});
+
+test("Phone project selection keeps the name and description in view", async (t) => {
+  const page = await localPage(t, 667, 375);
+  for (const [width, height, em] of [[667, 375, 16], [390, 844, 24], [320, 568, 32]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(origin + "/#tool=pwn-term");
+    await page.evaluate(async (size) => {
+      document.documentElement.style.fontSize = size + "px";
+      await document.fonts.ready;
+      document.querySelector("#projects").scrollIntoView();
+    }, em);
+    for (const name of ["pwn-term", "PrivacyNotes Backup Opener", "PowerShell Toolbox"]) {
+      const selected = page.locator("#current-project");
+      assert.equal(await selected.textContent(), name);
+      const box = await selected.boundingBox();
+      assert.ok(box.y >= 0 && box.y + box.height <= height);
+      const panel = page.getByRole("tabpanel");
+      const description = await panel.locator(".description").boundingBox();
+      assert.ok(description.y < height - em);
+      if (width === 390) assert.ok((await panel.locator(".preview").boundingBox()).y < height - 100);
+      await page.locator("#prev").click();
+    }
   }
 });
 

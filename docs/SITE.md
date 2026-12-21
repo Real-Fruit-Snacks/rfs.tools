@@ -32,13 +32,24 @@ is off. Afterglow plays once. Reduced motion keeps the landscape still.
    Without scripts, the page lists all the sections in document order.
 
 Use the [catalog assets](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/tree/7bd1504b7eb0e44bb3260db49fe7c78ff82d52dd/assets)
-for the matching icons, examples and local typefaces. The
-[catalog guide](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/blob/7bd1504b7eb0e44bb3260db49fe7c78ff82d52dd/docs/CATALOG.md#refresh-shared-art)
+for the project icons and local typefaces. Use the [catalog previews](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/tree/main/assets/examples)
+for both themes. Check the small landscapes in Carify, CertAPI, Port Sync,
+Identity Gen and PrivacyNotes Backup Opener when the artwork changes. To update
+Screen Mark, open the [demo](https://real-fruit-snacks.github.io/screen-mark/#tools)
+with the [Afterglow scene](https://real-fruit-snacks.github.io/rfs-brand/#library).
+Draw a yellow box around all five geese and point to it with an arrow.
+Capture the full toolbar, scene and color controls in both themes.
+
+The [catalog guide](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/blob/7bd1504b7eb0e44bb3260db49fe7c78ff82d52dd/docs/CATALOG.md#refresh-shared-art)
 documents the weight ranges. Keep the [font license](../assets/fonts/OFL.txt)
-with the files. Use the [organization icons](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/8d1da08c6de3d62457bf8ce07074a77afa383797/brand/web)
+with the files. Use the [organization icons](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b/brand/web)
 at the root. The header uses the [RFS portrait](https://real-fruit-snacks.github.io/rfs-brand/#identity).
-The project selector uses each app’s own mark. Keep the written names intact
-at phone widths and check that the arrow keys follow the visible rows.
+The desktop grid uses each app’s own mark. On small screens or with larger
+text, choose a name from the project menu or use Previous and Next.
+Check arrow keys in the grid and the menu, including after resizing.
+Update the local components and motion helper together from the same
+[brand kit](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b/docs/assets).
+Change the asset version in both HTML pages when updating the kit or artwork.
 
 ## Rebuild the artwork
 
@@ -54,7 +65,7 @@ Run the generator only with a trusted checkout. It imports the brand tools.
 
 1. Run `git clone --filter=blob:none --no-checkout https://github.com/Real-Fruit-Snacks/rfs-brand.git brand-source`.
 2. Select the required paths with `git -C brand-source sparse-checkout set --no-cone /tools/ /brand/org.toml /brand/tokens/rfs.tokens.json`.
-3. Run `git -C brand-source checkout --detach 8d1da08c6de3d62457bf8ce07074a77afa383797`.
+3. Run `git -C brand-source checkout --detach a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b`.
 4. Install the rendering dependencies with `python -m pip install -r scripts/requirements.txt`.
 5. Verify all seven images with `python scripts/artwork.py brand-source --check`.
    Omit `--check` to write the images. Review both themes and the
@@ -69,7 +80,10 @@ Use Node.js 24 for the browser tests. Run these commands from the root.
 3. `node --test scripts/site.test.mjs`
 
 The tests serve files directly to an isolated browser. They check project
-selection, the copy fallback, previews, focus and navigation without scripts.
+selection, the copy fallback, previews, keyboard focus across responsive layouts
+and navigation without scripts.
+They also measure the flock’s outer wing and check the position and size of
+the controls when you switch projects or the clipboard is unavailable.
 Also try the arrow keys, Home, End and Escape. Check phone and desktop layouts,
 light and dark themes, and the reduced motion preference.
 

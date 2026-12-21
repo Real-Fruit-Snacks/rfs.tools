@@ -20,6 +20,7 @@ Open [Projects](https://rfs.tools/#projects) and choose a tool to see it in use.
 Start with [Screen Mark](https://rfs.tools/#screen-mark) for screenshots or
 [Open File](https://rfs.tools/#open-file) for a game of chess.
 
+- Choose a project from the grid or the menu on a smaller screen.
 - Check the supported platforms before opening a project.
 - Enlarge a screenshot and switch to full size to read the details.
 - Open the source or copy a Git command to clone the repository.
