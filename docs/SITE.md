@@ -27,20 +27,24 @@ is off. Afterglow plays once. Reduced motion keeps the landscape still.
    two WebP screenshots in [assets/examples](../assets/examples/) with names
    like `open-file-dark.webp` and `open-file-light.webp`. Use sample data.
    Match each image’s dimensions and alternative text to the screenshot.
+   Use matching pixel sizes for the two themes. Copy the preview query
+   string from the catalog to both images and the dark fallback link.
+   The test checks the first 12 hex digits of SHA-256 over the dark WebP
+   followed by the light WebP. Replacing either file updates both URLs.
 4. Open the project link, check its screenshot at full size and try its
    source link. The copy button derives the clone command from that link.
    Without scripts, the page lists all the sections in document order.
 
-Use the [catalog assets](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/tree/7bd1504b7eb0e44bb3260db49fe7c78ff82d52dd/assets)
-for the project icons and local typefaces. Use the [catalog previews](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/tree/main/assets/examples)
-for both themes. Check the small landscapes in Carify, CertAPI, Port Sync,
-Identity Gen and PrivacyNotes Backup Opener when the artwork changes. To update
+Use the [catalog assets](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/tree/64eb065bdb8c54b6d8671ed72b8ab9fcfb6ded82/assets)
+for the project icons and local typefaces. Use the [catalog previews](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/tree/64eb065bdb8c54b6d8671ed72b8ab9fcfb6ded82/assets/examples)
+for both themes. Check each landscape when an app changes. Confirm that the
+new preview and its description show the same part of the app. To update
 Screen Mark, open the [demo](https://real-fruit-snacks.github.io/screen-mark/#tools)
 with the [Afterglow scene](https://real-fruit-snacks.github.io/rfs-brand/#library).
 Draw a yellow box around all five geese and point to it with an arrow.
 Capture the full toolbar, scene and color controls in both themes.
 
-The [catalog guide](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/blob/7bd1504b7eb0e44bb3260db49fe7c78ff82d52dd/docs/CATALOG.md#refresh-shared-art)
+The [catalog guide](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/blob/64eb065bdb8c54b6d8671ed72b8ab9fcfb6ded82/docs/CATALOG.md#refresh-shared-art)
 documents the weight ranges. Keep the [font license](../assets/fonts/OFL.txt)
 with the files. Use the [organization icons](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b/brand/web)
 at the root. The header uses the [RFS portrait](https://real-fruit-snacks.github.io/rfs-brand/#identity).

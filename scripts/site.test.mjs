@@ -1,5 +1,6 @@
 // Run from the repository root. No server, public site or live clipboard required.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { after, before, test } from "node:test";
@@ -8,6 +9,14 @@ import { chromium } from "playwright";
 const origin = "https://rfs.tools";
 const pageRoot = "https://real-fruit-snacks.github.io/";
 let browser;
+
+async function previewRevision(slug) {
+  const hash = createHash("sha256");
+  for (const theme of ["dark", "light"]) {
+    hash.update(await readFile("assets/examples/" + slug + "-" + theme + ".webp"));
+  }
+  return "?v=" + hash.digest("hex").slice(0, 12);
+}
 
 before(async () => {
   assert.equal((await readFile("CNAME", "utf8")).trim(), new URL(origin).hostname);
@@ -99,11 +108,18 @@ for (const [width, height] of [
         );
         assert.ok(await page.locator("#page").evaluate((e) => e.scrollWidth <= e.clientWidth));
         const preview = panel.locator(".preview");
+        const image = preview.locator("img.only-" + theme);
+        await image.evaluate((img) => img.decode());
+        const size = await image.evaluate((img) => ({
+          actual: [img.naturalWidth, img.naturalHeight],
+          declared: [Number(img.getAttribute("width")), Number(img.getAttribute("height"))],
+        }));
+        assert.deepEqual(size.actual, size.declared, slug + " " + theme);
         await preview.click();
         await dialog.locator("img").evaluate((img) => img.decode());
         assert.equal(
           await dialog.locator("img").getAttribute("src"),
-          `/assets/examples/${slug}-${theme}.webp`,
+          `/assets/examples/${slug}-${theme}.webp` + (await previewRevision(slug)),
         );
         const scale = dialog.locator("#scale");
         if (await scale.isVisible()) {
@@ -163,7 +179,11 @@ test("A direct link and a blocked clipboard", async (t) => {
 
 test("Page keys and a missing screenshot recover without a reload", async (t) => {
   const page = await localPage(t, 390, 844);
-  await page.route("**/screen-mark-dark.webp", (route) => route.abort(), { times: 1 });
+  await page.route(
+    (url) => url.pathname === "/assets/examples/screen-mark-dark.webp",
+    (route) => route.abort(),
+    { times: 1 },
+  );
   await page.goto(origin + "/");
   const region = page.locator("#page");
   await page.keyboard.press("PageDown");
@@ -188,9 +208,14 @@ test("Projects, images and the recovery page work without scripts", async (t) =>
   const page = await localPage(t, 390, 844, false);
   await page.goto(origin + "/");
   assert.ok((await page.locator(".project:visible").count()) > 1);
-  for (const link of await page.locator(".preview").all()) {
+  for (const project of await page.locator(".project").all()) {
+    const slug = await project.getAttribute("id");
+    assert.match(slug, /^[a-z0-9-]+$/);
+    const link = project.locator(".preview");
+    const expected = "/assets/examples/" + slug + "-dark.webp" + (await previewRevision(slug));
     assert.ok(await link.isVisible());
-    assert.match(await link.getAttribute("href"), /-dark\.webp$/);
+    assert.equal(await link.getAttribute("href"), expected);
+    assert.equal(await link.locator("img.only-dark").getAttribute("src"), expected);
   }
   await page.goto(origin + "/404.html");
   await page.locator(".hero a").first().click();
