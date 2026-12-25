@@ -5,10 +5,10 @@ import importlib.util
 import json
 import re
 import sys
+import tempfile
 from math import sin
 from pathlib import Path
 from random import Random
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,16 +28,19 @@ DAWN = """<style>
 
 def ridgeline(x0, x1, heights, rng):
     """A broken silhouette through fixed peaks, at the same detail as the original."""
+
     def segment(x, y, end, level):
         if end - x < 4:
             yield x, y
             return
         mid = (x + end) // 2
-        v = (y + level) / 2 + rng.uniform(-1, 1) * min(20, .09 * (end - x))
+        v = (y + level) / 2 + rng.uniform(-1, 1) * min(20, 0.09 * (end - x))
         yield from segment(x, y, mid, v)
         yield from segment(mid, v, end, level)
 
-    anchors = [round(x0 + i * (x1 - x0) / (len(heights) - 1)) for i in range(len(heights))]
+    anchors = [
+        round(x0 + i * (x1 - x0) / (len(heights) - 1)) for i in range(len(heights))
+    ]
     return [
         point
         for a, b, y, level in zip(anchors, anchors[1:], heights, heights[1:])
@@ -49,19 +52,28 @@ def detail(points, layer, color, rng):
     """Continue the lit rock, elevation lines and trees onto the outer slopes."""
     side = 1 if points[0][0] <= 0 else -1
     rock, trees = [], []
-    for x, y in points[::4 if layer < 4 else 16]:
+    for x, y in points[:: 4 if layer < 4 else 16]:
         dx = side * rng.randint(13, 98)
-        rock.append(f'<path d="M{x} {y-2:.1f}l{dx} {abs(dx)+rng.randrange(4,50)} '
-                    f'{-side * rng.randrange(5,40)} -23Z" fill="#9FD2FF" opacity="{rng.uniform(.035,.2):.2f}"/>')
+        rock.append(
+            f'<path d="M{x} {y - 2:.1f}l{dx} {abs(dx) + rng.randrange(4, 50)} '
+            f'{-side * rng.randrange(5, 40)} -23Z" fill="#9FD2FF" opacity="{rng.uniform(0.035, 0.2):.2f}"/>'
+        )
     for step in range(1, 13 if layer < 4 else 5):
-        trace = ' '.join(f'{x},{y + step*8 + 6*sin(x*.015+step*.18):.1f}' for x, y in points[::5])
-        rock.append(f'<path d="M{trace}" stroke="#B5DFFF" opacity=".15" fill="none" stroke-width="1.15"/>')
+        trace = " ".join(
+            f"{x},{y + step * 8 + 6 * sin(x * 0.015 + step * 0.18):.1f}"
+            for x, y in points[::5]
+        )
+        rock.append(
+            f'<path d="M{trace}" stroke="#B5DFFF" opacity=".15" fill="none" stroke-width="1.15"/>'
+        )
     if layer >= 4:
         for x, y in points[:-1]:
             height = rng.randint(9, 52 if layer == 4 else 119)
-            trees.append(f'<use href="#fir" transform="translate({x} {y+4:.1f}) '
-                         f'scale({height/100:.2f})" fill="{color}"/>')
-    return ''.join(rock), ''.join(trees)
+            trees.append(
+                f'<use href="#fir" transform="translate({x} {y + 4:.1f}) '
+                f'scale({height / 100:.2f})" fill="{color}"/>'
+            )
+    return "".join(rock), "".join(trees)
 
 
 def panorama(scene):
@@ -70,7 +82,7 @@ def panorama(scene):
     scene = scene.replace('stop-color="#84BFE1"', 'stop-color="#BADCF2"', 1)
     # Reflect both edges of each east-facing facet. Otherwise the ice reads
     # as blocks on the slopes when the scene fills a wide display.
-    scene = re.sub(r'(l-\d+ \d+ )-(\d+ -23Z" fill="#9FD2FF")', r'\g<1>\2', scene)
+    scene = re.sub(r'(l-\d+ \d+ )-(\d+ -23Z" fill="#9FD2FF")', r"\g<1>\2", scene)
     rng = Random(871)
     left = [
         [234, 197, 253, 263, 200, 281],
@@ -88,20 +100,28 @@ def panorama(scene):
         [347, 357, 314, 293, 364],
         [478, 423, 472, 459, 413, 382],
     ]
-    scene = scene.replace('width="1600" height="800" viewBox="0 0 1600 800"',
-                          'width="2320" height="800" viewBox="-290 0 2320 800"')
+    scene = scene.replace(
+        'width="1600" height="800" viewBox="0 0 1600 800"',
+        'width="2320" height="800" viewBox="-290 0 2320 800"',
+    )
     scene = scene.replace('width="1600"', 'x="-290" width="2320"')
-    scene = scene.replace('</defs>', '<path id="fir" d="M0-100 8-69 4-71 13-47 7-50 17-24 '
-                          '10-26 20 0H-20L-10-27-17-24-7-50-12-46-4-72-8-69Z"/></defs>')
-    stars = ''.join(
-        f'<circle cx="{rng.randrange(a,b)}" cy="{rng.randrange(255)}" '
-        f'r="{rng.choice([.8,1,1.4])}" opacity="{rng.uniform(.34,.8):.2f}"/>'
-        for a, b in [(-290, 0), (1600, 2030)] for _ in range(28)
+    scene = scene.replace(
+        "</defs>",
+        '<path id="fir" d="M0-100 8-69 4-71 13-47 7-50 17-24 '
+        '10-26 20 0H-20L-10-27-17-24-7-50-12-46-4-72-8-69Z"/></defs>',
+    )
+    stars = "".join(
+        f'<circle cx="{rng.randrange(a, b)}" cy="{rng.randrange(255)}" '
+        f'r="{rng.choice([0.8, 1, 1.4])}" opacity="{rng.uniform(0.34, 0.8):.2f}"/>'
+        for a, b in [(-290, 0), (1600, 2030)]
+        for _ in range(28)
     )
     star_group = '<g class="stars" fill="#e1f5ff">'
     scene = scene.replace(star_group, star_group + stars)
 
-    cliffs = re.findall(r'<path id="(cliff(\d)-\d+)" d="([^"]+)" fill="([^"]+)"/>', scene)
+    cliffs = re.findall(
+        r'<path id="(cliff(\d)-\d+)" d="([^"]+)" fill="([^"]+)"/>', scene
+    )
     if len(cliffs) != 10:
         raise ValueError("Check the ridgelines in the brand source")
     for key, depth, path, color in cliffs:
@@ -115,12 +135,12 @@ def panorama(scene):
         extensions = []
         if x0 == "0":
             points = ridgeline(-290, 0, [*left[layer], float(y0)], rng)
-            line = ' '.join(f'{x},{y:.1f}' for x, y in points[:-1]) + ' ' + line
+            line = " ".join(f"{x},{y:.1f}" for x, y in points[:-1]) + " " + line
             x0 = -290
             extensions.append(points)
         if x1 == "1600":
             points = ridgeline(1600, 2030, [float(y1), *right[layer]], rng)
-            line += ' ' + ' '.join(f'{x},{y:.1f}' for x, y in points[1:])
+            line += " " + " ".join(f"{x},{y:.1f}" for x, y in points[1:])
             x1 = 2030
             extensions.append(points)
         for points in extensions:
@@ -128,9 +148,9 @@ def panorama(scene):
             ridge.append(stone)
             forest.append(trees)
         # The cliff, clip path and reflected silhouette share the same outline.
-        scene = scene.replace(path, f'M{line}L{x1} {level}H{x0}Z')
+        scene = scene.replace(path, f"M{line}L{x1} {level}H{x0}Z")
         group = f'<g clip-path="url(#clip{key})">'
-        scene = scene.replace(group, ''.join(forest) + group + ''.join(ridge))
+        scene = scene.replace(group, "".join(forest) + group + "".join(ridge))
     return scene
 
 
@@ -168,7 +188,9 @@ def render(brand):
             svg = svg.replace("<svg ", '<svg id="intro" ', 1)
             svg = re.sub(r"\.m(\d+)\{", r"#intro:target .m\1{", svg)
             if "#intro:target" not in svg:
-                raise ValueError("Check the README animation selectors in the brand kit")
+                raise ValueError(
+                    "Check the README animation selectors in the brand kit"
+                )
             yield f"docs/assets/cover-{theme}.svg", (svg.rstrip() + "\n").encode()
             still = resvg_py.svg_to_bytes(svg_string=svg, skip_system_fonts=True)
             yield f"docs/assets/cover-{theme}.png", bytes(still)
@@ -181,7 +203,9 @@ def render(brand):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("brand", type=Path, help="trusted local rfs-brand checkout")
-    parser.add_argument("--check", action="store_true", help="check the artwork without writing")
+    parser.add_argument(
+        "--check", action="store_true", help="check the artwork without writing"
+    )
     args = parser.parse_args()
     try:
         outputs = list(render(args.brand.resolve()))
@@ -200,7 +224,9 @@ def main():
         return int(bool(stale))
     except (OSError, KeyError, ValueError, ImportError, SystemExit) as error:
         print(f"[x] Artwork build failed. {error}", file=sys.stderr)
-        print("[i] Check the revision and dependencies in docs/SITE.md.", file=sys.stderr)
+        print(
+            "[i] Check the revision and dependencies in docs/SITE.md.", file=sys.stderr
+        )
         return 1
 
 
