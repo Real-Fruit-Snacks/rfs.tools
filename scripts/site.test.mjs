@@ -330,6 +330,16 @@ test("The sun waits for its scene and rises once in each theme", async (t) => {
   assert.deepEqual(await rise(), []);
 });
 
+test("Both pages keep theme.js last in the head", async () => {
+  for (const file of ["index.html", "404.html"]) {
+    const html = await readFile(file, "utf8");
+    // With a policy in the page, Chrome requests nothing past the first blocking script until it has run.
+    const [, rest] = html.split("</head>")[0].split('<script src="/theme.js');
+    assert.ok(rest, file);
+    assert.doesNotMatch(rest, /<link|<script/, file);
+  }
+});
+
 test("The light sun rises even when the styles arrive after the page", async (t) => {
   const page = await localPage(t, 390, 844);
   await page.emulateMedia({ reducedMotion: "no-preference" });
