@@ -38,6 +38,9 @@ async function localPage(t, width, height, javaScriptEnabled = true) {
     assert.deepEqual(failures, []);
   });
   page.on("pageerror", (e) => failures.push(e.message));
+  page.on("console", (message) => {
+    if (message.text().includes("Content Security Policy")) failures.push(message.text());
+  });
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     const path = resolve("." + (url.pathname === "/" ? "/index.html" : url.pathname));
@@ -220,6 +223,26 @@ test("Projects, images and the recovery page work without scripts", async (t) =>
   await page.goto(origin + "/404.html");
   await page.locator(".hero a").first().click();
   assert.equal(page.url(), origin + "/");
+});
+
+test("Both pages refuse scripts and images from elsewhere", async (t) => {
+  const page = await localPage(t, 390, 844);
+  for (const path of ["/", "/404.html"]) {
+    await page.goto(origin + path);
+    page.removeAllListeners("console");
+    const blocked = await page.evaluate(async () => {
+      const refused = [];
+      document.addEventListener("securitypolicyviolation", (event) => refused.push(event.effectiveDirective));
+      const inline = document.createElement("script");
+      inline.textContent = "window.injected = true";
+      const image = new Image();
+      image.src = "https://example.com/pixel.png";
+      document.body.append(inline, image);
+      await new Promise((resolve) => image.addEventListener("error", resolve));
+      return { refused: refused.sort(), injected: "injected" in window };
+    });
+    assert.deepEqual(blocked, { refused: ["img-src", "script-src-elem"], injected: false }, path);
+  }
 });
 
 test("Quick changes settle on the last choice, including in the recovery page", async (t) => {
