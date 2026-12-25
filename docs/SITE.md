@@ -61,7 +61,10 @@ text, choose a name from the project menu or use Previous and Next.
 Check arrow keys in the grid and the menu, including after resizing.
 Update the local components and motion helper together from the same
 [brand kit](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b/docs/assets).
-Change the asset version in both HTML pages when updating the kit or artwork.
+Both HTML pages request their files with one asset version. Raise it in both when
+a style sheet, a script, the kit or the artwork changes. Browsers may keep a file
+for ten minutes, so an old number can mix old and new files. Use the kit’s number
+for a new kit and count on from it for a change here, as in `3.3.2.1`.
 
 ## Rebuild the artwork
 
