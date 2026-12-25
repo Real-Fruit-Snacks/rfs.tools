@@ -23,6 +23,8 @@
   }
 
   apply(saved());
+  // Without this script the sunrise starts at once. With it, wait for the layers.
+  root.dataset.dawn = "held";
 
   document.addEventListener(
     "DOMContentLoaded",
@@ -55,6 +57,21 @@
         event.preventDefault();
         page.scrollBy({ top: moves[event.key] });
       });
+
+      const scenes = document.querySelectorAll(".scene");
+      async function raiseSun() {
+        const scene = Array.from(scenes).find((el) => el.getClientRects().length);
+        await Promise.allSettled(Array.from(scene.children, (img) => img.decode()));
+        scene.classList.add("loaded");
+      }
+      for (const scene of scenes) {
+        // The birds land last. Keep the finished scene when a visitor returns to a theme.
+        scene.addEventListener("animationend", (event) => {
+          if (event.target.matches(".birds")) scene.classList.add("risen");
+        });
+      }
+      raiseSun();
+      document.addEventListener("rfs-theme-change", raiseSun);
 
       const button = document.querySelector("#theme");
       const reduce = matchMedia("(prefers-reduced-motion: reduce)");

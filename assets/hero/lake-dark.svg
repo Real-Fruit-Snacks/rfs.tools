@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2320" height="800" viewBox="-290 0 2320 800">
+<defs><linearGradient id="lake" x2="0%" y2="100%"><stop offset="0%" stop-color="#E28C62"/><stop offset="32%" stop-color="#2A5B7D"/><stop offset="100%" stop-color="#06132C"/></linearGradient><radialGradient id="wake"><stop stop-color="#FFBF6B"/><stop offset=".42" stop-color="#F06E2B" stop-opacity=".6"/><stop offset="1" stop-color="#F06E2B" stop-opacity="0"/></radialGradient></defs>
+<g class="mist" fill="#FFF0CB">
+<path d="M164 178l233 -2-100 7Z" opacity=".24"/>
+<path d="M233 186l292 -2-100 6Z" opacity=".24"/>
+<path d="M145 170l161 -2-100 7Z" opacity=".24"/>
+<path d="M215 188l110 -2-100 7Z" opacity=".24"/>
+<path d="M162 174l75 -2-100 6Z" opacity=".24"/>
+<path d="M200 199l336 -2-100 7Z" opacity=".24"/>
+<path d="M448 284l172 -2-100 4Z" opacity=".24"/>
+<path d="M318 282l183 -2-100 6Z" opacity=".24"/>
+<path d="M375 281l97 -2-100 5Z" opacity=".24"/>
+<path d="M350 280l266 -2-100 7Z" opacity=".24"/>
+<path d="M297 281l125 -2-100 6Z" opacity=".24"/>
+<path d="M435 282l130 -2-100 6Z" opacity=".24"/>
+<path d="M1226 259l308 -2-100 4Z" opacity=".24"/>
+<path d="M1325 235l144 -2-100 3Z" opacity=".24"/>
+<path d="M1159 253l84 -2-100 7Z" opacity=".24"/>
+<path d="M1198 250l231 -2-100 7Z" opacity=".24"/>
+<path d="M1244 257l138 -2-100 6Z" opacity=".24"/>
+<path d="M1242 255l450 -2-100 6Z" opacity=".24"/>
+<path d="M1075 381l182 -2-100 3Z" opacity=".24"/>
+<path d="M1007 380l419 -2-100 7Z" opacity=".24"/>
+<path d="M913 385l72 -2-100 7Z" opacity=".24"/>
+<path d="M1083 377l412 -2-100 3Z" opacity=".24"/>
+<path d="M975 400l165 -2-100 7Z" opacity=".24"/>
+<path d="M999 403l381 -2-100 7Z" opacity=".24"/>
+<path d="M253 391l218 -2-100 6Z" opacity=".24"/>
+<path d="M288 387l373 -2-100 5Z" opacity=".24"/>
+<path d="M256 389l383 -2-100 6Z" opacity=".24"/>
+<path d="M97 388l366 -2-100 3Z" opacity=".24"/>
+<path d="M271 384l217 -2-100 6Z" opacity=".24"/>
+<path d="M263 380l396 -2-100 5Z" opacity=".24"/>
+<path d="M969 109l191 -2-100 7Z" opacity=".24"/>
+<path d="M1005 115l211 -2-100 4Z" opacity=".24"/>
+<path d="M1027 111l203 -2-100 6Z" opacity=".24"/>
+<path d="M1130 127l146 -2-100 7Z" opacity=".24"/>
+<path d="M1113 98l122 -2-100 5Z" opacity=".24"/>
+<path d="M1017 110l108 -2-100 7Z" opacity=".24"/>
+</g><rect y="500" x="-290" width="2320" height="300" fill="url(#lake)"/>
+<ellipse cx="870" cy="544" rx="275" ry="290" fill="url(#wake)"/>
+</svg>

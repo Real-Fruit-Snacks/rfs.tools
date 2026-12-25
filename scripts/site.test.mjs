@@ -241,30 +241,77 @@ test("Quick changes settle on the last choice, including in the recovery page", 
 test("Phone crops keep the sun centered and the entire flock in view", async (t) => {
   const page = await localPage(t, 320, 568);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto(origin + "/assets/afterglow-dark.svg#dawn");
-  const flock = await page.locator(".birds").evaluate((group) => {
+  await page.goto(origin + "/assets/hero/birds.svg");
+  const drawing = await page.locator(".birds").evaluate((group) => {
     const box = group.getBBox();
     const frame = group.ownerSVGElement.viewBox.baseVal;
     const shapes = new Set(Array.from(group.querySelectorAll("path"), (p) => p.getAttribute("d")));
-    const [glide] = group.getAnimations();
-    glide.pause();
-    const right = [0, 0.5, 1].map((time) => {
-      glide.currentTime = glide.effect.getTiming().duration * time;
-      const dx = new DOMMatrix(getComputedStyle(group).transform).e;
-      return (box.x + box.width + dx - frame.x) / frame.width;
-    });
-    return { poses: shapes.size, right };
+    return { poses: shapes.size, right: (box.x + box.width - frame.x) / frame.width };
   });
+  await page.goto(origin + "/");
+  const glides = await page.locator(".birds:visible").evaluate((img) => {
+    const [glide] = img.getAnimations();
+    glide.pause();
+    return [0, 0.5, 1].map((time) => {
+      glide.currentTime = glide.effect.getTiming().duration * time;
+      return new DOMMatrix(getComputedStyle(img).transform).e / img.clientWidth;
+    });
+  });
+  const flock = { poses: drawing.poses, right: glides.map((dx) => drawing.right + dx) };
   assert.equal(flock.poses, 5);
   // The geese face left, so the rightmost wing starts closest to the edge.
   assert.ok(flock.right[0] > flock.right[1] && flock.right[1] > flock.right[2]);
-  await page.goto(origin + "/");
   for (const width of [320, 360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 768 });
-    const frame = await page.locator(".panorama img:visible").boundingBox();
+    const frame = await page.locator(".scene:visible").boundingBox();
     const center = frame.x + frame.width / 2;
     assert.ok(Math.abs(center - width / 2) < 1);
     assert.ok(frame.x + flock.right[0] * frame.width <= width - 10);
+  }
+});
+
+test("The sun waits for its scene and rises once in each theme", async (t) => {
+  const page = await localPage(t, 1280, 800);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route("**/ridges-dark.webp*", async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.goto(origin + "/", { waitUntil: "commit" });
+  const sun = page.locator(".sun:visible");
+  await page.waitForFunction(() => document.querySelector(".sun.sun")?.complete);
+  const rise = () => sun.evaluate((img) => img.getAnimations().map((a) => [a.playState, a.currentTime]));
+  assert.deepEqual(await rise(), [["paused", 0]]);
+  release();
+  await page.waitForSelector(".scene.only-dark.loaded");
+  assert.equal((await rise())[0][0], "running");
+  const finish = () => page.evaluate(() => {
+    for (const animation of document.getAnimations()) animation.finish();
+  });
+  await finish();
+  await page.waitForSelector(".scene.only-dark.risen");
+  assert.equal(await sun.evaluate((img) => getComputedStyle(img).transform), "none");
+  await page.locator("#theme").click();
+  await page.waitForSelector(".scene.only-light.loaded");
+  assert.equal((await rise()).length, 1);
+  await finish();
+  await page.waitForSelector(".scene.only-light.risen", { state: "attached" });
+  await page.locator("#theme").click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  assert.deepEqual(await rise(), []);
+});
+
+test("The sunrise needs no script and stays still in reduced motion", async (t) => {
+  const page = await localPage(t, 1280, 800, false);
+  const moving = () => page.evaluate(() => document.getAnimations().map((a) => a.playState));
+  for (const path of ["/", "/404.html"]) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(origin + path);
+    assert.deepEqual(await moving(), []);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    assert.deepEqual(await moving(), ["running", "running", "running", "running"]);
   }
 });
 

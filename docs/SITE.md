@@ -58,7 +58,11 @@ Change the asset version in both HTML pages when updating the kit or artwork.
 ## Rebuild the artwork
 
 The landscape extends the Afterglow ridges around the lake without stretching
-the sun. The README uses two self-contained SVGs and matching PNGs for reduced
+the sun. The page stacks it from the layers in [assets/hero](../assets/hero/).
+The ridges hold thousands of shapes, so they are a WebP. The sky, sun, lake,
+glints and birds stay as SVGs. The [stylesheet](../styles.css) moves only the sun,
+the glints and the birds, and leaves them in place once the sun is up. The
+generator also resizes the portrait in the header. The README uses two self-contained SVGs and matching PNGs for reduced
 motion. The social image is a
 1280 × 640 PNG. Both use the site name and summary in
 [manifest.webmanifest](../manifest.webmanifest).
@@ -71,7 +75,7 @@ Run the generator only with a trusted checkout. It imports the brand tools.
 2. Select the required paths with `git -C brand-source sparse-checkout set --no-cone /tools/ /brand/org.toml /brand/tokens/rfs.tokens.json`.
 3. Run `git -C brand-source checkout --detach a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b`.
 4. Install the rendering dependencies with `python -m pip install -r scripts/requirements.txt`.
-5. Verify all seven images with `python scripts/artwork.py brand-source --check`.
+5. Verify all 19 images with `python scripts/artwork.py brand-source --check`.
    Omit `--check` to write the images. Review both themes and the
    [social preview](../assets/og.png) before publishing.
 
