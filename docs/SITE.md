@@ -64,7 +64,7 @@ motion. The social image is a
 [manifest.webmanifest](../manifest.webmanifest).
 
 Use Python 3.13 in a virtual environment from the repository root. The
-[workflow](../.github/workflows/links.yml) uses the same brand revision.
+[workflow](../.github/workflows/site.yml) uses the same brand revision.
 Run the generator only with a trusted checkout. It imports the brand tools.
 
 1. Run `git clone --filter=blob:none --no-checkout https://github.com/Real-Fruit-Snacks/rfs-brand.git brand-source`.
