@@ -4,10 +4,12 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright";
+import * as playwright from "playwright";
 
 const origin = "https://rfs.tools";
 const pageRoot = "https://real-fruit-snacks.github.io/";
+// Set BROWSER to firefox or webkit to run the same checks in another engine.
+const engine = process.env.BROWSER || "chromium";
 let browser;
 
 async function previewRevision(slug) {
@@ -20,7 +22,7 @@ async function previewRevision(slug) {
 
 before(async () => {
   assert.equal((await readFile("CNAME", "utf8")).trim(), new URL(origin).hostname);
-  browser = await chromium.launch();
+  browser = await playwright[engine].launch();
 });
 after(async () => browser?.close());
 
@@ -39,7 +41,7 @@ async function localPage(t, width, height, javaScriptEnabled = true) {
   });
   page.on("pageerror", (e) => failures.push(e.message));
   page.on("console", (message) => {
-    if (message.text().includes("Content Security Policy")) failures.push(message.text());
+    if (/Content.Security.Policy/.test(message.text())) failures.push(message.text());
   });
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -286,10 +288,12 @@ test("Phone crops keep the sun centered and the entire flock in view", async (t)
   assert.ok(flock.right[0] > flock.right[1] && flock.right[1] > flock.right[2]);
   for (const width of [320, 360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 768 });
+    // A scroll bar can take some of the width.
+    const room = await page.locator("#page").evaluate((el) => el.clientWidth);
     const frame = await page.locator(".scene:visible").boundingBox();
     const center = frame.x + frame.width / 2;
-    assert.ok(Math.abs(center - width / 2) < 1);
-    assert.ok(frame.x + flock.right[0] * frame.width <= width - 10);
+    assert.ok(Math.abs(center - room / 2) < 1);
+    assert.ok(frame.x + flock.right[0] * frame.width <= room - 10);
   }
 });
 
