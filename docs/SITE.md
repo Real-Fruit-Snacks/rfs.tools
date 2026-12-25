@@ -9,6 +9,9 @@ current downloads and setup instructions.
 
 Run `python -m http.server 8000 --bind 127.0.0.1` at the repository root.
 Open [the homepage](http://127.0.0.1:8000/) and [the recovery page](http://127.0.0.1:8000/404.html).
+Both pages have a content policy that allows only files from this site. To add
+a component that draws its icon from a `data:` image, such as the shared
+accordion or checkbox, extend `img-src` in both pages.
 Serve the root so that the same asset paths work on a missing page at any depth.
 
 The site defaults to dark, even on a computer set to light. The theme switch
