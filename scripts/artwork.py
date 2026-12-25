@@ -2,6 +2,7 @@
 
 import argparse
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -12,18 +13,18 @@ from random import Random
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Still by default. The page requests the animation only when motion is allowed.
-DAWN = """<style>
-@media (prefers-reduced-motion: no-preference) {
-  #dawn:target .sun { animation: sunrise 1920ms cubic-bezier(.16,1,.3,1) both }
-  #dawn:target .birds { animation: glide 2640ms ease-out both }
-  #dawn:target .water0 { animation: ripple 2080ms ease-in-out }
-  #dawn:target .water1 { animation: ripple 2080ms 320ms ease-in-out }
-  @keyframes sunrise { from { transform: translateY(158px); opacity: .4 } }
-  @keyframes glide { from { transform: translate(42px,8px) } }
-  @keyframes ripple { 50% { transform: translateX(10px); opacity: .56 } }
+# The page stacks these layers in this order. Only the sun, the glints and the birds
+# move, so a browser slides finished pictures instead of redrawing the whole scene.
+LAYERS = {
+    "sky": '<rect x="-290" width="2320" height="501"',
+    "sun": '<g class="sun">',
+    "mist": '<g class="mist"',
+    "birds": '<g class="birds"',
+    "lake": '<rect y="500"',
+    "glints": '<g class="water0">',
+    "glints-late": '<g class="water1">',
+    "ridges": '<path id="cliff0-0"',
 }
-</style>"""
 
 
 def ridgeline(x0, x1, heights, rng):
@@ -154,6 +155,54 @@ def panorama(scene):
     return scene
 
 
+def webp(image, quality, size=None):
+    from PIL import Image
+
+    with Image.open(io.BytesIO(image)) as picture:
+        if size:
+            picture = picture.convert("RGBA").resize(
+                (size, size), Image.Resampling.LANCZOS
+            )
+        output = io.BytesIO()
+        picture.save(output, "WEBP", quality=quality, alpha_quality=90, method=6)
+    return output.getvalue()
+
+
+def layers(scene):
+    """Split the landscape into still layers with one shared frame."""
+    import resvg_py
+
+    head, body = scene.removesuffix("</svg>").split("<defs>", 1)
+    # The page hides these pictures from screen readers, so the label has no reader.
+    head = re.sub(r' role="img" aria-label="[^"]*"', "", head)
+    defs, body = body.split("</defs>", 1)
+    body = body.strip()
+    starts = [body.find(marker) for marker in LAYERS.values()]
+    if starts[0] != 0 or starts != sorted(starts):
+        raise ValueError("Check the order of the landscape in the brand source")
+    parts = {
+        name: body[start:end]
+        for name, start, end in zip(LAYERS, starts, [*starts[1:], len(body)])
+    }
+    # Nothing in the lake layer covers the birds, so they can fly in front of it all.
+    parts["lake"] = parts.pop("mist") + parts["lake"]
+    for name, part in parts.items():
+        used = "".join(
+            match[0]
+            for match in re.finditer(
+                r'<(\w+)[^>]* id="([^"]+)"[^>]*(?:/>|>.*?</\1>)', defs
+            )
+            if f"#{match[2]}" in part
+        )
+        svg = head + (f"<defs>{used}</defs>\n" if used else "") + part + "</svg>"
+        if name == "ridges":
+            # Thousands of facets and trees weigh far more than a picture of them.
+            still = resvg_py.svg_to_bytes(svg_string=svg, skip_system_fonts=True)
+            yield name, "webp", webp(bytes(still), 85)
+        else:
+            yield name, "svg", (svg.rstrip() + "\n").encode()
+
+
 def load_kit(brand):
     entry = brand / "tools/make-org-art.py"
     spec = importlib.util.spec_from_file_location("org_art", entry)
@@ -173,12 +222,19 @@ def render(brand):
         "kicker": "Built local-first",
         "panel": {"kind": "art", "file": "landscape.svg", "bleed": True},
     }
+    # The header shows the portrait at 40 px. Keep the original for the next resize.
+    portrait = (ROOT / "assets/rfs-avatar-dark-512.png").read_bytes()
+    yield "assets/rfs-avatar-dark-128.webp", webp(portrait, 90, 128)
     with tempfile.TemporaryDirectory() as tmp:
         for theme in ("dark", "light"):
             scene = panorama(kit.afterglow.landscape(theme == "light"))
-            scene = scene.replace("<svg ", '<svg id="dawn" ', 1)
-            scene = scene.replace("<defs>", DAWN + "\n<defs>", 1)
-            yield f"assets/afterglow-{theme}.svg", (scene + "\n").encode()
+            for layer, extension, image in layers(scene.strip()):
+                if layer == "birds":
+                    # The flock is the same silhouette in both themes.
+                    if theme == "dark":
+                        yield "assets/hero/birds.svg", image
+                    continue
+                yield f"assets/hero/{layer}-{theme}.{extension}", image
 
             panel = kit.afterglow.crop(kit.afterglow.fragment(theme), 528, 448)
             Path(tmp, "landscape.svg").write_text(panel, encoding="utf8")

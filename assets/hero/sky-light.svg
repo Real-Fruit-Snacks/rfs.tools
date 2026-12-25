@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2320" height="800" viewBox="-290 0 2320 800">
+<defs><linearGradient id="sky" x2="0%" y2="100%"><stop offset="0%" stop-color="#BADCF2"/><stop offset="52%" stop-color="#E2EFF4"/><stop offset="100%" stop-color="#FFE1AE"/></linearGradient><radialGradient id="aura"><stop stop-color="#ffba68"/><stop offset=".5" stop-color="#f06e2b" stop-opacity=".42"/><stop offset="1" stop-color="#f06e2b" stop-opacity="0"/></radialGradient></defs>
+<rect x="-290" width="2320" height="501" fill="url(#sky)"/>
+<ellipse cx="870" cy="337" rx="612" ry="410" fill="url(#aura)" opacity=".76"/>
+<g fill="none" stroke="#FFE0AD" stroke-width="1.5">
+<circle cx="870" cy="315" r="222" opacity="0.42"/>
+<circle cx="870" cy="315" r="231" opacity="0.22"/>
+<circle cx="870" cy="315" r="288" opacity="0.27"/>
+<circle cx="870" cy="315" r="393" opacity="0.2"/>
+</g></svg>

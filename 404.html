@@ -30,7 +30,7 @@
   <header class="rfs-shell-header">
     <div class="wrap mast">
       <a class="home" href="/" aria-label="rfs.tools home">
-        <img src="/assets/rfs-avatar-dark-512.png" alt="" width="40" height="40">
+        <img src="/assets/rfs-avatar-dark-128.webp" alt="" width="40" height="40">
         rfs.tools
       </a>
       <nav aria-label="Main">
@@ -57,14 +57,24 @@
           </div>
         </div>
         <div class="panorama" aria-hidden="true">
-          <picture class="only-dark">
-            <source media="(prefers-reduced-motion: reduce)" srcset="/assets/afterglow-dark.svg?v=3.3.2">
-            <img src="/assets/afterglow-dark.svg?v=3.3.2#dawn" width="2320" height="800" alt="" fetchpriority="high">
-          </picture>
-          <picture class="only-light">
-            <source media="(prefers-reduced-motion: reduce)" srcset="/assets/afterglow-light.svg?v=3.3.2">
-            <img src="/assets/afterglow-light.svg?v=3.3.2#dawn" width="2320" height="800" alt="" loading="lazy">
-          </picture>
+          <div class="scene only-dark">
+            <img src="/assets/hero/sky-dark.svg?v=3.3.2" width="2320" height="800" alt="">
+            <img class="sun" src="/assets/hero/sun-dark.svg?v=3.3.2" width="2320" height="800" alt="">
+            <img src="/assets/hero/lake-dark.svg?v=3.3.2" width="2320" height="800" alt="">
+            <img class="glints" src="/assets/hero/glints-dark.svg?v=3.3.2" width="2320" height="800" alt="">
+            <img class="glints late" src="/assets/hero/glints-late-dark.svg?v=3.3.2" width="2320" height="800" alt="">
+            <img src="/assets/hero/ridges-dark.webp?v=3.3.2" width="2320" height="800" alt="" fetchpriority="high">
+            <img class="birds" src="/assets/hero/birds.svg?v=3.3.2" width="2320" height="800" alt="">
+          </div>
+          <div class="scene only-light">
+            <img src="/assets/hero/sky-light.svg?v=3.3.2" width="2320" height="800" alt="" loading="lazy">
+            <img class="sun" src="/assets/hero/sun-light.svg?v=3.3.2" width="2320" height="800" alt="" loading="lazy">
+            <img src="/assets/hero/lake-light.svg?v=3.3.2" width="2320" height="800" alt="" loading="lazy">
+            <img class="glints" src="/assets/hero/glints-light.svg?v=3.3.2" width="2320" height="800" alt="" loading="lazy">
+            <img class="glints late" src="/assets/hero/glints-late-light.svg?v=3.3.2" width="2320" height="800" alt="" loading="lazy">
+            <img src="/assets/hero/ridges-light.webp?v=3.3.2" width="2320" height="800" alt="" loading="lazy">
+            <img class="birds" src="/assets/hero/birds.svg?v=3.3.2" width="2320" height="800" alt="" loading="lazy">
+          </div>
         </div>
       </section>
     </main>
