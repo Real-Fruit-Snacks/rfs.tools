@@ -67,8 +67,12 @@ jobs:
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     env:
-      PLAYWRIGHT_VERSION: 1.64.1
+      PLAYWRIGHT_VERSION: 1.65.2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,10 +85,12 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-chromium-shell-${{ env.PLAYWRIGHT_VERSION }}
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ env.PLAYWRIGHT_VERSION }}
       # With a cached browser this only adds the system libraries.
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
       - name: Test project links, previews and fallbacks
+        env:
+          BROWSER: ${{ matrix.browser }}
         run: |
           node --check theme.js
           node --check projects.js

@@ -89,9 +89,12 @@ Run the generator only with a trusted checkout. It imports the brand tools.
 
 Use Node.js 24 for the browser tests. Run these commands from the root.
 
-1. `npm install --no-save --package-lock=false --ignore-scripts playwright@1.64.1`
-2. `npx playwright install --only-shell chromium`
+1. `npm install --no-save --package-lock=false --ignore-scripts playwright@1.65.2`
+2. `npx playwright install --only-shell chromium firefox webkit`
 3. `node --test scripts/site.test.mjs scripts/catalog.test.mjs`
+
+This runs the browser tests in Chromium. Set `BROWSER` to `firefox` or `webkit`
+to repeat them in Firefox or in Safari’s engine. The workflow runs all three.
 
 The tests serve files directly to an isolated browser. They check project
 selection, the copy fallback, previews, keyboard focus across responsive layouts
