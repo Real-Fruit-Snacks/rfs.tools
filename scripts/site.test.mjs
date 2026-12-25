@@ -330,6 +330,34 @@ test("The sun waits for its scene and rises once in each theme", async (t) => {
   assert.deepEqual(await rise(), []);
 });
 
+test("The light sun rises even when the styles arrive after the page", async (t) => {
+  const page = await localPage(t, 390, 844);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => localStorage.setItem("rfs-theme", "light"));
+  for (const path of ["/index.html", "/404.html"]) {
+    // Run only theme.js, ahead of the styles, so no engine waits for them before it starts.
+    const html = (await readFile("." + path, "utf8"))
+      .replace(/^ *<script[^>]* src=.*\n/gm, "")
+      .replace('<link rel="stylesheet"', '<script src="/theme.js"></script>$&');
+    await page.route(origin + path, (route) => route.fulfill({ contentType: "text/html", body: html }));
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    await page.route("**/styles.css*", async (route) => {
+      await held;
+      await route.fallback();
+    }, { times: 1 });
+    await page.goto(origin + path, { waitUntil: "domcontentloaded" });
+    release();
+    await page.waitForSelector(".scene.only-light.loaded");
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) animation.finish();
+    });
+    await page.waitForSelector(".scene.only-light.risen");
+    const sun = page.locator(".sun:visible");
+    assert.equal(await sun.evaluate((img) => getComputedStyle(img).transform), "none", path);
+  }
+});
+
 test("The sunrise needs no script and stays still in reduced motion", async (t) => {
   const page = await localPage(t, 1280, 800, false);
   const moving = () => page.evaluate(() => document.getAnimations().map((a) => a.playState));
