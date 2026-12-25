@@ -38,6 +38,32 @@ jobs:
       - run: python -m pip install -r scripts/requirements.txt
       - run: python scripts/artwork.py brand-source --check
 
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Real-Fruit-Snacks/Real-Fruit-Snacks.github.io
+          path: catalog-source
+          sparse-checkout: |
+            /tools.json
+            /assets/examples/
+            /assets/tools/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Compare the projects with the catalog
+        run: |
+          node --test scripts/catalog.test.mjs
+          node scripts/catalog.mjs catalog-source
+
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
