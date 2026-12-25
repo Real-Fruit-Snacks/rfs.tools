@@ -60,7 +60,8 @@
 
       const scenes = document.querySelectorAll(".scene");
       async function raiseSun() {
-        const scene = Array.from(scenes).find((el) => el.getClientRects().length);
+        // Go by the theme. Both scenes are displayed until the styles arrive.
+        const scene = document.querySelector(".scene.only-" + root.dataset.theme);
         await Promise.allSettled(Array.from(scene.children, (img) => img.decode()));
         scene.classList.add("loaded");
       }
