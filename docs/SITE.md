@@ -34,7 +34,10 @@ is off. Afterglow plays once. Reduced motion keeps the landscape still.
    string from the catalog to both images and the dark fallback link.
    The test checks the first 12 hex digits of SHA-256 over the dark WebP
    followed by the light WebP. Replacing either file updates both URLs.
-4. Open the project link, check its screenshot at full size and try its
+4. Run `node scripts/catalog.mjs` with the path to a checkout of the catalog
+   repository. It lists any name, platform, link, image text, icon or screenshot
+   that differs. The descriptions here are longer, so it leaves them out.
+5. Open the project link, check its screenshot at full size and try its
    source link. The copy button derives the clone command from that link.
    Without scripts, the page lists all the sections in document order.
 
@@ -88,7 +91,7 @@ Use Node.js 24 for the browser tests. Run these commands from the root.
 
 1. `npm install --no-save --package-lock=false --ignore-scripts playwright@1.64.1`
 2. `npx playwright install --only-shell chromium`
-3. `node --test scripts/site.test.mjs`
+3. `node --test scripts/site.test.mjs scripts/catalog.test.mjs`
 
 The tests serve files directly to an isolated browser. They check project
 selection, the copy fallback, previews, keyboard focus across responsive layouts
