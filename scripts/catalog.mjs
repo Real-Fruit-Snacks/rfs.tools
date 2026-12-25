@@ -1,5 +1,5 @@
 // Compare the projects on this page with the tool catalog. Needs only Node and a catalog checkout.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -61,7 +61,8 @@ export function compare(page, tools, sameFile) {
   return problems;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Node resolves links in the module address, so resolve them in the command as well.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [catalog, extra] = process.argv.slice(2);
   if (!catalog || extra || catalog.startsWith("-")) {
     console.error("[x] Usage · node scripts/catalog.mjs <catalog checkout>");
