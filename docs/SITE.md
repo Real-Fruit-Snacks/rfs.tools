@@ -12,6 +12,8 @@ Open [the homepage](http://127.0.0.1:8000/) and [the recovery page](http://127.0
 Both pages have a content policy that allows only files from this site. To add
 a component that draws its icon from a `data:` image, such as the shared
 accordion or checkbox, extend `img-src` in both pages.
+Keep theme.js last in the head of both pages. With a policy in the page, Chrome
+waits for the first blocking script before it requests anything that follows.
 Serve the root so that the same asset paths work on a missing page at any depth.
 
 The site defaults to dark, even on a computer set to light. The theme switch

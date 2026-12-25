@@ -1,4 +1,4 @@
-// Apply the last explicit choice before any style sheet or image loads.
+// Apply the last explicit choice before the first paint.
 (() => {
   "use strict";
   const root = document.documentElement;
