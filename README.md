@@ -46,5 +46,5 @@ See the [brand manual](https://real-fruit-snacks.github.io/rfs-brand/) for desig
 
 ## License
 
-The bundled fonts use the [SIL Open Font License](assets/fonts/OFL.txt).
-Check each project’s repository for the license that applies to its code.
+[MIT](LICENSE), artwork included. The fonts use the [SIL Open Font License](assets/fonts/OFL.txt).
+The RFS name and logo are not covered. Check each project’s repository for the license that applies to its code.
