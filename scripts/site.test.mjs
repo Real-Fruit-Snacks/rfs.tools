@@ -218,13 +218,15 @@ test("Search on a phone narrows the menu and leads to it", async (t) => {
   const search = page.getByRole("searchbox");
   const menu = page.locator("#project-choice");
   const open = () => menu.evaluate((el) => Array.from(el.options).filter((o) => !o.disabled).map((o) => o.value));
+  const picker = () => page.locator(".project-picker").evaluate((el) => Number(getComputedStyle(el).opacity));
   await search.fill("linux rust");
   assert.deepEqual(await open(), ["screen-mark", "amazon-order-sync", "pwn-term"]);
+  assert.equal(await picker(), 1);
   await search.press("Enter");
   assert.ok(await menu.evaluate((el) => document.activeElement === el));
   await search.fill("no such tool");
   assert.ok(await menu.isDisabled());
-  assert.ok(await page.locator(".project-picker").evaluate((el) => getComputedStyle(el).opacity < 0.5));
+  assert.ok((await picker()) < 0.5);
   await search.press("Enter");
   assert.ok(await search.evaluate((el) => document.activeElement === el));
 });
