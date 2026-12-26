@@ -1,0 +1,128 @@
+{
+  "tools": [
+    {
+      "repo": "screen-mark",
+      "title": "Screen Mark",
+      "platform": "Windows, Linux",
+      "language": "Rust",
+      "description": "Capture a window or region, point out a detail and cover private information. Copy the result or save it as a PNG.",
+      "action": "Get Screen Mark",
+      "preview": "A yellow arrow and box mark five geese above the lake in Screen Mark.",
+      "keywords": "screenshot screenshots annotate annotation arrows redact snip clipboard image"
+    },
+    {
+      "repo": "open-file",
+      "title": "Open File",
+      "platform": "Browser, Windows, macOS, Linux",
+      "language": "TypeScript",
+      "description": "Practice chess offline. Play a game, explore a position and compare suggested moves on the analysis board.",
+      "action": "Play chess",
+      "preview": "The Open File analysis board alongside suggested moves and a position evaluation.",
+      "keywords": "chessboard lessons puzzle learn evaluation"
+    },
+    {
+      "repo": "disk-sift",
+      "title": "Disk Sift",
+      "platform": "Windows",
+      "language": "Rust",
+      "description": "See which folders take up space on a Windows drive. Pick a block on the map to find the files behind it.",
+      "action": "Get Disk Sift",
+      "preview": "A scan of 248,612 sample files with a storage breakdown and a map of folders.",
+      "keywords": "storage cleanup large unused apps programs disk usage treemap inspect"
+    },
+    {
+      "repo": "identity-gen",
+      "title": "Identity Gen",
+      "platform": "Browser",
+      "language": "JavaScript",
+      "description": "Create fictional profiles for a mockup or a test. Choose an avatar style and export the result in your browser.",
+      "action": "Create a profile",
+      "preview": "A preview of the selected avatar beside 14 illustration styles.",
+      "keywords": "avatars generator fake sample data testing portrait illustration identities offline"
+    },
+    {
+      "repo": "stage-floor",
+      "title": "Stage Floor",
+      "platform": "Windows, Browser, Android",
+      "language": "TypeScript, Rust",
+      "description": "Follow your T3 Code agents in a pixel art studio. Try the sample floor before connecting a project.",
+      "action": "Try Stage Floor",
+      "preview": "A pixel art office with agent desks, a workspace sidebar and the Verifier running a test.",
+      "keywords": "coding development desktop tauri manage sandbox"
+    },
+    {
+      "repo": "carify",
+      "title": "Carify",
+      "platform": "Windows, macOS, Linux",
+      "language": "Bash, PowerShell",
+      "description": "Prepare videos for Uconnect USB playback. Review the video and audio tracks before making an MP4.",
+      "action": "Explore Carify",
+      "preview": "The conversion preview compares video and audio tracks before and after encoding.",
+      "keywords": "movie movies ffmpeg convert converter stereo mkv hevc h.264 aac"
+    },
+    {
+      "repo": "certapi",
+      "title": "CertAPI",
+      "platform": "Windows",
+      "language": "C#",
+      "description": "Send an HTTPS request with a client certificate from the Windows store. Inspect the response status and body.",
+      "action": "Get CertAPI",
+      "preview": "An example request and formatted JSON response in the Windows client.",
+      "keywords": "mtls certificates json"
+    },
+    {
+      "repo": "port-sync",
+      "title": "Port Sync",
+      "platform": "Windows",
+      "language": "Rust",
+      "description": "Keep the listening port in qBittorrent in sync with the port forwarded by Proton VPN. Check both values in one place.",
+      "action": "Get Port Sync",
+      "preview": "Port Sync shows that Proton VPN and qBittorrent both use port 49218.",
+      "keywords": "forwarding reconnect tray"
+    },
+    {
+      "repo": "amazon-order-sync",
+      "title": "Amazon Order Sync",
+      "platform": "Windows, Linux",
+      "language": "Rust",
+      "description": "Save your Amazon order history as local Markdown notes. Browse orders by month and review individual purchases.",
+      "action": "View the setup",
+      "preview": "The dashboard shows monthly spending and three sample orders.",
+      "keywords": "receipt receipts archive export"
+    },
+    {
+      "repo": "powershell-toolbox",
+      "title": "PowerShell Toolbox",
+      "platform": "Windows, Linux",
+      "language": "PowerShell",
+      "description": "List your GitHub repositories and make a digest of project activity. Choose a format and copy the PowerShell command.",
+      "action": "View the scripts",
+      "preview": "The list script with format controls, a table of example repositories and a copyable command.",
+      "keywords": "report scripts pwsh review repos"
+    },
+    {
+      "repo": "privacynotes-backup-opener",
+      "title": "PrivacyNotes Backup Opener",
+      "platform": "Browser",
+      "language": "JavaScript",
+      "description": "Download the opener, then open it offline to read a PrivacyNotes backup. Enter your recovery phrase only in the local app.",
+      "action": "Get the offline opener",
+      "preview": "The offline PrivacyNotes app with a file chooser and an empty recovery phrase field.",
+      "keywords": "journal restore pnbackup pnbackupz archive viewer"
+    },
+    {
+      "repo": "pwn-term",
+      "title": "pwn-term",
+      "platform": "Windows, Linux",
+      "language": "Rust",
+      "description": "Work in two terminal panes side by side. Keep a build in view while you run tests or browse files in another session.",
+      "action": "Get pwn-term",
+      "preview": "Two terminal panes showing a successful test run and a list of notes.",
+      "keywords": "desktop split tabs console local shell native"
+    }
+  ],
+  "resources": [
+    "rfs-brand",
+    "rfs-themes"
+  ]
+}
