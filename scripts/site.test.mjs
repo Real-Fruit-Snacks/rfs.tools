@@ -227,6 +227,8 @@ test("Search on a phone narrows the menu and leads to it", async (t) => {
   await search.fill("no such tool");
   assert.ok(await menu.isDisabled());
   assert.ok((await picker()) < 0.5);
+  // The real menu lies over the drawn one and stays unseen, or the name would be there twice.
+  assert.equal(await menu.evaluate((el) => getComputedStyle(el).opacity), "0");
   await search.press("Enter");
   assert.ok(await search.evaluate((el) => document.activeElement === el));
 });

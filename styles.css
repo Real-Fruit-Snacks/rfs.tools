@@ -471,10 +471,14 @@ h2 {
 }
 #stepper :disabled {
   cursor: default;
+}
+#stepper button:disabled {
   opacity: 0.45;
 }
-.project-picker:has(> select:disabled),
 .showcase[inert] {
+  opacity: 0.32;
+}
+.project-picker:has(> select:disabled) {
   opacity: 0.32;
 }
 .project-picker:has(> select:disabled):hover {
