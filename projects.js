@@ -13,6 +13,7 @@
   const currentIcon = section.querySelector("#current-icon");
   const announce = section.querySelector("#announce");
   const search = section.querySelector("#search");
+  const showcase = section.querySelector(".showcase");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const title = (entry) => entry.querySelector("h3").textContent;
   const number = (n) => String(n).padStart(2, "0");
@@ -266,6 +267,8 @@
     matches = Array.from(entries.keys()).filter((i) => wanted.every((word) => terms[i].includes(word)));
     for (const i of entries.keys()) buttons[i].disabled = chooser.options[i].disabled = !matches.includes(i);
     for (const control of [chooser, prev, next]) control.disabled = !matches.length;
+    // The last project keeps its place on the page, but it isn’t an answer to this search.
+    showcase.inert = !matches.length;
     if (matches.length && !matches.includes(current)) select(matches[0], "search");
     showCount();
     announce.textContent = (matches.length || "No") + (matches.length === 1 ? " project" : " projects") + " found";
@@ -338,7 +341,7 @@
     target.scrollIntoView({ block: "nearest", behavior: "instant" });
   }).observe(tabs);
   // Size the shared rows from every project without affecting the script-free list.
-  section.querySelector(".showcase").classList.add("rfs-panel-stack");
+  showcase.classList.add("rfs-panel-stack");
   tabs.addEventListener("keydown", (event) => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
     const place = matches.indexOf(current);

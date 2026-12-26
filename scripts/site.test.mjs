@@ -196,7 +196,11 @@ test("Search by name, task, platform or language", async (t) => {
   assert.deepEqual(await found(), []);
   assert.equal(await page.locator("#count .rfs-label-slot > :first-child").textContent(), "No match");
   assert.ok(await page.locator("#next").isDisabled());
+  // The project from before the search stays in sight, faded and out of reach.
+  const showcase = page.locator(".showcase");
+  assert.ok(await showcase.evaluate((el) => el.inert && getComputedStyle(el).opacity < 0.5));
   await search.press("Escape");
+  assert.ok(await showcase.evaluate((el) => !el.inert && getComputedStyle(el).opacity === "1"));
   assert.equal(await search.inputValue(), "");
   assert.deepEqual(await found(), all);
 
@@ -206,6 +210,23 @@ test("Search by name, task, platform or language", async (t) => {
   await page.waitForFunction(() => document.querySelector("#project-choice").value === "carify");
   assert.equal(await search.inputValue(), "");
   assert.deepEqual(await found(), all);
+});
+
+test("Search on a phone narrows the menu and leads to it", async (t) => {
+  const page = await localPage(t, 390, 844);
+  await page.goto(origin + "/#projects");
+  const search = page.getByRole("searchbox");
+  const menu = page.locator("#project-choice");
+  const open = () => menu.evaluate((el) => Array.from(el.options).filter((o) => !o.disabled).map((o) => o.value));
+  await search.fill("linux rust");
+  assert.deepEqual(await open(), ["screen-mark", "amazon-order-sync", "pwn-term"]);
+  await search.press("Enter");
+  assert.ok(await menu.evaluate((el) => document.activeElement === el));
+  await search.fill("no such tool");
+  assert.ok(await menu.isDisabled());
+  assert.ok(await page.locator(".project-picker").evaluate((el) => getComputedStyle(el).opacity < 0.5));
+  await search.press("Enter");
+  assert.ok(await search.evaluate((el) => document.activeElement === el));
 });
 
 test("Links to the former catalog still open the right part", async (t) => {
