@@ -47,4 +47,6 @@ See the [brand manual](https://real-fruit-snacks.github.io/rfs-brand/) for desig
 ## License
 
 [MIT](LICENSE), artwork included. The fonts use the [SIL Open Font License](assets/fonts/OFL.txt).
+The two Open File screenshots show chess pieces by Colin M.L. Burnett and use
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) instead.
 The RFS name and logo are not covered. Check each project’s repository for the license that applies to its code.

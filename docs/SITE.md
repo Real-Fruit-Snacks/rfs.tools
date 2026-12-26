@@ -143,5 +143,5 @@ light and dark themes, and the reduced motion preference.
 GitHub Pages serves this directory from `main`. Keep [CNAME](../CNAME)
 set to `rfs.tools` and leave [.nojekyll](../.nojekyll) in place.
 After deployment, check the homepage, a project link, a missing URL and that
-[the old address](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io) leads here.
+`real-fruit-snacks.github.io` leads here.
 When the artwork changes, use `assets/og.png` for the GitHub social preview.
