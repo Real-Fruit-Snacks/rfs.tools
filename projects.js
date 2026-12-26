@@ -8,13 +8,21 @@
   const tabs = section.querySelector("#tabs");
   const stepper = section.querySelector("#stepper");
   const chooser = section.querySelector("#project-choice");
+  const prev = section.querySelector("#prev");
+  const next = section.querySelector("#next");
   const currentIcon = section.querySelector("#current-icon");
   const announce = section.querySelector("#announce");
-  const count = section.querySelector("#count");
+  const search = section.querySelector("#search");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const title = (entry) => entry.querySelector("h3").textContent;
   const number = (n) => String(n).padStart(2, "0");
   const { reserveLabel } = window.RFS;
+  const count = reserveLabel(section.querySelector("#count"), "00 / 00", "No match");
+  const words = (text) => text.toLowerCase().replace(/[’'_-]/g, " ").trim();
+  const terms = entries.map((entry) => {
+    const seen = Array.from(entry.querySelectorAll("h3, .platform, .description"), (el) => el.textContent);
+    return words([...seen, entry.id, entry.dataset.terms].join(" "));
+  });
   const names = entries.map(title);
   const currentProject = reserveLabel(section.querySelector("#current-project"), ...names);
   const copied = "[ok] Command copied";
@@ -22,6 +30,8 @@
   const feedback = new Map();
 
   let current = -1;
+  // The positions of the projects that fit the search.
+  let matches = Array.from(entries.keys());
   let previousRequest = 0;
   let copyTimer;
 
@@ -241,11 +251,30 @@
     return tab;
   }
 
+  function showCount() {
+    count.textContent = matches.length
+      ? number(matches.indexOf(current) + 1) + " / " + number(matches.length)
+      : "No match";
+  }
+
+  // Count through the matches in either direction, from the last one back to the first.
+  const match = (place) => matches.at(place % matches.length);
+
+  // Every project keeps its place in the grid. The ones that don't fit the search fade.
+  function filter() {
+    const wanted = words(search.value).split(/\s+/);
+    matches = Array.from(entries.keys()).filter((i) => wanted.every((word) => terms[i].includes(word)));
+    for (const i of entries.keys()) buttons[i].disabled = chooser.options[i].disabled = !matches.includes(i);
+    for (const control of [chooser, prev, next]) control.disabled = !matches.length;
+    if (matches.length && !matches.includes(current)) select(matches[0], "search");
+    showCount();
+    announce.textContent = (matches.length || "No") + (matches.length === 1 ? " project" : " projects") + " found";
+  }
+
   function select(index, origin = "link") {
-    const next = (index + entries.length) % entries.length;
-    if (next !== current) {
+    if (index !== current) {
       resetCopy();
-      current = next;
+      current = index;
       const panel = entries[current];
       entries.forEach((entry, i) => {
         entry.hidden = i !== current;
@@ -255,9 +284,8 @@
       currentProject.textContent = title(panel);
       chooser.value = slugs[current];
       currentIcon.src = buttons[current].querySelector("img").src;
-      count.textContent = number(current + 1) + " / " + number(entries.length);
       announce.textContent =
-        origin === "step" ? title(panel) + ", " + (current + 1) + " of " + entries.length : "";
+        origin === "step" ? title(panel) + ", " + (matches.indexOf(current) + 1) + " of " + matches.length : "";
       if (origin !== "link") {
         if (!reduce.matches && panel.animate) {
           panel.animate(
@@ -270,6 +298,7 @@
         }
       }
     }
+    showCount();
     if (origin !== "link" && location.hash !== "#" + slugs[current]) {
       try {
         history.replaceState(null, "", "#" + slugs[current]);
@@ -282,6 +311,18 @@
 
   const buttons = entries.map(addTab);
   chooser.addEventListener("change", () => select(chooser.selectedIndex, "picker"));
+  search.addEventListener("input", filter);
+  search.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    if (event.key === "Escape" && search.value) {
+      // Not every browser clears the field by itself.
+      event.preventDefault();
+      search.value = "";
+      filter();
+    } else if (event.key === "Enter" && matches.length) {
+      (chooser.getClientRects().length ? chooser : buttons[current]).focus();
+    }
+  });
   // A layout change can hide the focused picker before the resize callback runs.
   let pickerFocus;
   section.addEventListener("focusin", ({ target }) => {
@@ -300,28 +341,41 @@
   section.querySelector(".showcase").classList.add("rfs-panel-stack");
   tabs.addEventListener("keydown", (event) => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
-    const next = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: entries.length - 1 };
+    const place = matches.indexOf(current);
+    const places = { ArrowRight: place + 1, ArrowLeft: place - 1, Home: 0, End: -1 };
     const columns = getComputedStyle(tabs).gridTemplateColumns.split(" ").length;
     if (columns < entries.length) {
-      next.ArrowDown = current + columns;
-      next.ArrowUp = current - columns;
+      // The matches of a search don't fill whole rows, so go to the next one.
+      const row = matches.length === entries.length ? columns : 1;
+      places.ArrowDown = place + row;
+      places.ArrowUp = place - row;
     }
-    if (!Object.hasOwn(next, event.key)) return;
+    if (!Object.hasOwn(places, event.key)) return;
     event.preventDefault();
-    select(next[event.key], "keys");
+    select(match(places[event.key]), "keys");
   });
-  document.querySelector("#prev").addEventListener("click", () => select(current - 1, "step"));
-  document.querySelector("#next").addEventListener("click", () => select(current + 1, "step"));
+  prev.addEventListener("click", () => select(match(matches.indexOf(current) - 1), "step"));
+  next.addEventListener("click", () => select(match(matches.indexOf(current) + 1), "step"));
+
+  // Links to the former catalog look like #tool=open-file or #cue=lx-389&tool=carify.
+  function target() {
+    const hash = location.hash.slice(1);
+    return new URLSearchParams(hash).get("tool") || hash;
+  }
 
   function route() {
     if (dialog.open) dialog.close();
-    const id = location.hash.slice(1).replace(/^tool=/, "");
+    const id = target();
     const index = slugs.indexOf(id);
+    if (index !== -1 && !matches.includes(index)) {
+      search.value = "";
+      filter();
+    }
     if (index !== -1) select(index);
     else if (current === -1) select(0);
     // A native #projects jump can finish after the visitor has tabbed into the picker.
     if (id === "projects" && section.contains(document.activeElement)) return;
-    if (index !== -1 || ["rfs-deck", "deck-name", "projects"].includes(id)) {
+    if (index !== -1 || ["rfs-deck", "deck-name", "projects", "catalog"].includes(id)) {
       section.scrollIntoView({ block: "start" });
       section.focus({ preventScroll: true });
     }
@@ -330,12 +384,13 @@
   window.addEventListener("hashchange", route);
   tabs.hidden = false;
   stepper.hidden = false;
+  section.querySelector("#finder").hidden = false;
   route();
 
   // The browser can restore its own fragment position after our first hash jump.
   // Recheck the first layout only. Never pull someone back after they interact.
   const firstHash = location.hash;
-  if (slugs.includes(firstHash.slice(1).replace(/^tool=/, ""))) {
+  if (slugs.includes(target())) {
     const input = new AbortController();
     const cancel = () => input.abort();
     const options = { passive: true, signal: input.signal };

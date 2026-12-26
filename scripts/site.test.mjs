@@ -151,6 +151,89 @@ for (const [width, height] of [
   });
 }
 
+test("Search by name, task, platform or language", async (t) => {
+  const page = await localPage(t, 1280, 800);
+  await page.goto(origin + "/#projects");
+  const search = page.getByRole("searchbox");
+  const found = () => page.locator("#tabs button:enabled").evaluateAll((all) => all.map((el) => el.id.slice(7)));
+  const selected = () => page.locator("#project-choice").inputValue();
+  const all = await found();
+  const grid = await page.locator("#tabs").boundingBox();
+  for (const [text, expected] of [
+    ["Open File", ["open-file"]],
+    ["screenshots", ["screen-mark"]],
+    ["PWN term", ["pwn-term"]],
+    ["android", ["stage-floor"]],
+    ["linux rust", ["screen-mark", "amazon-order-sync", "pwn-term"]],
+  ]) {
+    await search.fill(text);
+    assert.deepEqual(await found(), expected, text);
+    assert.ok(expected.includes(await selected()), text);
+    assert.equal(new URL(page.url()).hash, "#" + (await selected()));
+    assert.deepEqual(await page.locator("#tabs").boundingBox(), grid);
+  }
+  assert.equal(await page.locator("#announce").textContent(), "3 projects found");
+
+  // Enter goes to the grid. The arrow keys and buttons stay within the matches.
+  await search.press("Enter");
+  assert.ok(await page.locator("#select-screen-mark").evaluate((e) => document.activeElement === e));
+  for (const [key, slug] of [
+    ["ArrowRight", "amazon-order-sync"],
+    ["ArrowDown", "pwn-term"],
+    ["ArrowUp", "amazon-order-sync"],
+    ["End", "pwn-term"],
+    ["Home", "screen-mark"],
+    ["ArrowLeft", "pwn-term"],
+  ]) {
+    await page.keyboard.press(key);
+    assert.equal(await selected(), slug, key);
+  }
+  await page.locator("#next").click();
+  assert.equal(await selected(), "screen-mark");
+  assert.equal(await page.locator("#announce").textContent(), "Screen Mark, 1 of 3");
+
+  await search.fill("no such tool");
+  assert.deepEqual(await found(), []);
+  assert.equal(await page.locator("#count .rfs-label-slot > :first-child").textContent(), "No match");
+  assert.ok(await page.locator("#next").isDisabled());
+  await search.press("Escape");
+  assert.equal(await search.inputValue(), "");
+  assert.deepEqual(await found(), all);
+
+  // A link to a project that the search has hidden clears the search.
+  await search.fill("chess");
+  await page.evaluate(() => (location.hash = "#carify"));
+  await page.waitForFunction(() => document.querySelector("#project-choice").value === "carify");
+  assert.equal(await search.inputValue(), "");
+  assert.deepEqual(await found(), all);
+});
+
+test("Links to the former catalog still open the right part", async (t) => {
+  const page = await localPage(t, 1280, 800);
+  const top = (id) => page.locator(id).evaluate((el) => {
+    const region = document.querySelector("#page").getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    return { offset: Math.abs(box.top - region.top), inView: box.top >= region.top && box.bottom <= region.bottom };
+  });
+  for (const [hash, slug] of [
+    ["#tool=certapi", "certapi"],
+    ["#cue=lx-389&tool=carify", "carify"],
+    ["#catalog", "screen-mark"],
+  ]) {
+    await page.goto(origin + "/404.html");
+    await page.goto(origin + "/" + hash);
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.locator("#project-choice").inputValue(), slug);
+    assert.ok((await top("#projects")).offset < 2, hash);
+  }
+  for (const id of ["#resources", "#repositories", "#standards"]) {
+    await page.goto(origin + "/404.html");
+    await page.goto(origin + "/" + id);
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok((await top(id)).inView, id);
+  }
+});
+
 test("Responsive project controls preserve keyboard focus", async (t) => {
   const page = await localPage(t, 1280, 800);
   await page.goto(origin + "/#port-sync");
@@ -222,6 +305,7 @@ test("Projects, images and the recovery page work without scripts", async (t) =>
     assert.equal(await link.getAttribute("href"), expected);
     assert.equal(await link.locator("img.only-dark").getAttribute("src"), expected);
   }
+  for (const control of ["#finder", "#stepper", "#tabs"]) assert.ok(await page.locator(control).isHidden());
   await page.goto(origin + "/404.html");
   await page.locator(".hero a").first().click();
   assert.equal(page.url(), origin + "/");
