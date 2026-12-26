@@ -56,3 +56,9 @@ test("mistakes in the list stop the build", () => {
   assert.deepEqual(unusedImages(list, files), []);
   assert.deepEqual(unusedImages(list, ["old.svg", ...files.slice(1)]), ["old.svg", files[0] + " is missing"]);
 });
+
+test("nothing sends visitors to the former catalog, which only leads back here", () => {
+  for (const file of ["index.html", "404.html", "README.md", "docs/SITE.md", "sitemap.xml"]) {
+    assert.doesNotMatch(read(file), /https:\/\/real-fruit-snacks\.github\.io\/?(?![\w/-])/i, file);
+  }
+});

@@ -11,8 +11,8 @@ Find local-first tools from Real-Fruit-Snacks
 </picture>
 
 [Visit rfs.tools](https://rfs.tools/) ·
-[Browse the catalog](https://real-fruit-snacks.github.io/#catalog) ·
-[See all repositories](https://real-fruit-snacks.github.io/#repositories)
+[Browse the projects](https://rfs.tools/#projects) ·
+[See all repositories](https://github.com/Real-Fruit-Snacks?tab=repositories)
 
 ## Quick start
 
@@ -20,6 +20,7 @@ Open [Projects](https://rfs.tools/#projects) and choose a tool to see it in use.
 Start with [Screen Mark](https://rfs.tools/#screen-mark) for screenshots or
 [Open File](https://rfs.tools/#open-file) for a game of chess.
 
+- Search by name, task, platform or language, such as `screenshot` or `linux`.
 - Choose a project from the grid or the menu on a smaller screen.
 - Check the supported platforms before opening a project.
 - Enlarge a screenshot and switch to full size to read the details.
@@ -33,11 +34,15 @@ Open [the local site](http://127.0.0.1:8000/) in a browser.
 The site serves its own fonts, artwork, icons and scripts.
 There is no build step to preview it.
 
+The projects come from [tools.json](tools.json). After a change, run
+`node scripts/catalog.mjs` to update the page and the sitemap.
+
 ## Documentation
 
 The [site guide](docs/SITE.md) explains how to update a project, rebuild
 the artwork and check the page before publishing.
 See the [brand manual](https://real-fruit-snacks.github.io/rfs-brand/) for design guidance.
+[Report a broken link](https://github.com/Real-Fruit-Snacks/rfs.tools/issues) in this repository.
 
 ## License
 

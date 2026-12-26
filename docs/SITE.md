@@ -1,9 +1,12 @@
 # Maintaining rfs.tools
 
-The [homepage](https://rfs.tools/) introduces a selection of projects.
-The [catalog](https://real-fruit-snacks.github.io/#catalog) has search, platform
-filters and the full list of repositories. Each tool’s own page has its
-current downloads and setup instructions.
+The [homepage](https://rfs.tools/) is the catalog of the Real-Fruit-Snacks tools.
+Each tool’s own page has its current downloads and setup instructions.
+Those pages live at `real-fruit-snacks.github.io/<repo>/`. The front page of that
+address comes from [its own repository](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io)
+and only leads here. Links to the former catalog, such as `#tool=open-file`,
+`#catalog` or `#repositories`, still open the right part of this page. Its
+missing-page view reads [tools.json](../tools.json) from this site to suggest a project.
 
 ## Preview
 
@@ -22,39 +25,65 @@ is off. Afterglow plays once. Reduced motion keeps the landscape still.
 
 ## Update a project
 
-1. Check the name, supported platforms, website and repository against the
-   [catalog data](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/blob/main/tools.json).
-2. Edit its `.project` section in [index.html](../index.html). Keep the
-   repository slug as the section ID. It also identifies shared links such as
-   [the Open File preview](https://rfs.tools/#open-file). Give the heading
-   its own ID and match the section’s `aria-labelledby` to it.
-3. Use the project’s small SVG in [assets/tools](../assets/tools/). Put the
+[tools.json](../tools.json) is the only list of the projects. `tools` holds the
+projects on the page, in order. `resources` adds other project pages to the sitemap.
+
+1. Check the name, supported platforms and links against the project’s current
+   release, then edit its entry. `repo` is the repository name. It gives the
+   project page, the source link and shared links such as
+   [the Open File preview](https://rfs.tools/#open-file). `action` is the label of the
+   main button and `preview` describes the screenshots. The search covers the
+   name, platform, language and description. Use `keywords` for other words
+   people may type.
+2. Put the project’s own small SVG in [assets/tools](../assets/tools/) and the
    two WebP screenshots in [assets/examples](../assets/examples/) with names
-   like `open-file-dark.webp` and `open-file-light.webp`. Use sample data.
-   Match each image’s dimensions and alternative text to the screenshot.
-   Use matching pixel sizes for the two themes. Copy the preview query
-   string from the catalog to both images and the dark fallback link.
-   The test checks the first 12 hex digits of SHA-256 over the dark WebP
-   followed by the light WebP. Replacing either file updates both URLs.
-4. Run `node scripts/catalog.mjs` with the path to a checkout of the catalog
-   repository. It lists any name, platform, link, image text, icon or screenshot
-   that differs. The descriptions here are longer, so it leaves them out.
-5. Open the project link, check its screenshot at full size and try its
+   like `open-file-dark.webp` and `open-file-light.webp`. Use sample data,
+   matching pixel sizes and a description that fits both themes. Remove personal
+   paths, account names and private data before you capture.
+3. Run `node scripts/catalog.mjs`. It writes the project sections and the
+   structured data in [index.html](../index.html) and the
+   [sitemap](../sitemap.xml). Each screenshot’s address has a revision, the first
+   12 hex digits of SHA-256 over the dark WebP followed by the light WebP, so
+   replacing either file updates both. Commit these files with the list.
+4. Open the project link, check its screenshot at full size and try its
    source link. The copy button derives the clone command from that link.
    Without scripts, the page lists all the sections in document order.
 
-Use the [catalog assets](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/tree/64eb065bdb8c54b6d8671ed72b8ab9fcfb6ded82/assets)
-for the project icons and local typefaces. Use the [catalog previews](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/tree/64eb065bdb8c54b6d8671ed72b8ab9fcfb6ded82/assets/examples)
-for both themes. Check each landscape when an app changes. Confirm that the
-new preview and its description show the same part of the app. To update
-Screen Mark, open the [demo](https://real-fruit-snacks.github.io/screen-mark/#tools)
+`node scripts/catalog.mjs --check` reports a page or sitemap that doesn’t match
+the list, and images that are missing or no longer used. The rest of
+index.html is edited by hand. Keep the comment above the first project, which
+marks where the list goes.
+
+When an app changes, confirm that the new preview and its description
+show the same part of the app. To update Screen Mark, open the [demo](https://real-fruit-snacks.github.io/screen-mark/#tools)
 with the [Afterglow scene](https://real-fruit-snacks.github.io/rfs-brand/#library).
 Draw a yellow box around all five geese and point to it with an arrow.
 Capture the full toolbar, scene and color controls in both themes.
 
-The [catalog guide](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io/blob/64eb065bdb8c54b6d8671ed72b8ab9fcfb6ded82/docs/CATALOG.md#refresh-shared-art)
-documents the weight ranges. Keep the [font license](../assets/fonts/OFL.txt)
-with the files. Use the [organization icons](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b/brand/web)
+The six local fonts hold only the weights that [the font stylesheet](../assets/rfs-fonts.css)
+declares. Keep the [font license](../assets/fonts/OFL.txt) with the files. To refresh
+them, start with the Latin and extended Latin files from the brand kit and run this
+in the repository root with FontTools and Brotli. Compare the page in all three
+browser engines before you commit the result.
+
+```python
+from pathlib import Path
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+weights = {
+    "big-shoulders-stencil": (700, 850, 900),
+    "albert-sans": (400, 520, 700),
+    "azeret-mono": (400, 560, 600),
+}
+for family, limits in weights.items():
+    for subset in ("latin", "latin-ext"):
+        path = Path("assets/fonts") / f"{family}-{subset}.woff2"
+        font = TTFont(path, recalcTimestamp=False)
+        instantiateVariableFont(font, {"wght": limits}).save(path)
+```
+
+Use the [organization icons](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b/brand/web)
 at the root. The header uses the [RFS portrait](https://real-fruit-snacks.github.io/rfs-brand/#identity).
 The desktop grid uses each app’s own mark. On small screens or with larger
 text, choose a name from the project menu or use Previous and Next.
@@ -101,8 +130,8 @@ Use Node.js 24 for the browser tests. Run these commands from the root.
 This runs the browser tests in Chromium. Set `BROWSER` to `firefox` or `webkit`
 to repeat them in Firefox or in Safari’s engine. The workflow runs all three.
 
-The tests serve files directly to an isolated browser. They check project
-selection, the copy fallback, previews, keyboard focus across responsive layouts
+The tests serve files directly to an isolated browser. They check the search,
+old catalog links, project selection, the copy fallback, previews, keyboard focus across responsive layouts
 and navigation without scripts.
 They also measure the flock’s outer wing and check the position and size of
 the controls when you switch projects or the clipboard is unavailable.
@@ -113,5 +142,6 @@ light and dark themes, and the reduced motion preference.
 
 GitHub Pages serves this directory from `main`. Keep [CNAME](../CNAME)
 set to `rfs.tools` and leave [.nojekyll](../.nojekyll) in place.
-After deployment, check the homepage, a project link and a missing URL.
+After deployment, check the homepage, a project link, a missing URL and that
+[the old address](https://github.com/Real-Fruit-Snacks/Real-Fruit-Snacks.github.io) leads here.
 When the artwork changes, use `assets/og.png` for the GitHub social preview.
