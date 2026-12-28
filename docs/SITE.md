@@ -83,13 +83,13 @@ for family, limits in weights.items():
         instantiateVariableFont(font, {"wght": limits}).save(path)
 ```
 
-Use the [organization icons](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b/brand/web)
+Use the [organization icons](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/1990603c1be293eb74d6d256f26f0b3a9c70eaaa/brand/web)
 at the root. The header uses the [RFS portrait](https://real-fruit-snacks.github.io/rfs-brand/#identity).
 The desktop grid uses each app’s own mark. On small screens or with larger
 text, choose a name from the project menu or use Previous and Next.
 Check arrow keys in the grid and the menu, including after resizing.
 Update the local components and motion helper together from the same
-[brand kit](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b/docs/assets).
+[brand kit](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/1990603c1be293eb74d6d256f26f0b3a9c70eaaa/docs/assets).
 Both HTML pages request their files with one asset version. Raise it in both when
 a style sheet, a script, the kit or the artwork changes. Browsers may keep a file
 for ten minutes, so an old number can mix old and new files. Use the kit’s number
@@ -113,7 +113,7 @@ Run the generator only with a trusted checkout. It imports the brand tools.
 
 1. Run `git clone --filter=blob:none --no-checkout https://github.com/Real-Fruit-Snacks/rfs-brand.git brand-source`.
 2. Select the required paths with `git -C brand-source sparse-checkout set --no-cone /tools/ /brand/org.toml /brand/tokens/rfs.tokens.json`.
-3. Run `git -C brand-source checkout --detach a33b4b7862eb52ff3a6c88f0c0e42a31d8debe6b`.
+3. Run `git -C brand-source checkout --detach 1990603c1be293eb74d6d256f26f0b3a9c70eaaa`.
 4. Install the rendering dependencies with `python -m pip install -r scripts/requirements.txt`.
 5. Verify all 19 images with `python scripts/artwork.py brand-source --check`.
    Omit `--check` to write the images. Review both themes and the
